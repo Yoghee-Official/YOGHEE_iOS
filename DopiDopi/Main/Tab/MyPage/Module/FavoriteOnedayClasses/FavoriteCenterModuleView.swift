@@ -20,7 +20,8 @@ struct FavoriteCenterModuleView: View {
                     HStack(alignment: .top, spacing: 12.ratio()) {
                         ForEach(centers, id: \.centerId) { item in
                             YogaCenterItemView(yogaCenter: item, onTap: {
-                                onItemTap(item.centerId)
+                                // 상품 상세(정규수련 상세)로 이동하므로 요가원의 정규 클래스 ID 전달
+                                onItemTap(item.classId)
                             })
                         }
                     }

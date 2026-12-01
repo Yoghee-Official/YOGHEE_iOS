@@ -238,10 +238,9 @@ class MyPageTabContainer: ObservableObject {
             // 클래스 상세 화면으로 이동
             log("클래스 상세 화면 이동: \(itemId)")
             // TODO: 네비게이션 처리
-        case "favoriteOneDayClasses", "favoriteRegularClasses":
-            // 찜한 클래스 상세 화면으로 이동
-            log("찜한 클래스 상세 화면 이동: \(itemId)")
-            // TODO: 네비게이션 처리
+        case "favoriteClasses", "favoriteCenters":
+            // 5a/5b 상품 유닛 이미지 클릭 → 상품 상세 (찜한 요가원은 정규 클래스 ID가 넘어옴)
+            state.navigationDestination = .classDetail(classId: itemId)
         default:
             log("Unknown section: \(sectionId)")
         }
