@@ -133,6 +133,7 @@ class APIService {
         case centerDetail(centerId: String)
         case classMapSearch(query: ClassMapSearchQuery)
         case classFavorite(classId: String)
+        case metaCategories
         case imagePresign
         case license
         case classRegister
@@ -199,6 +200,8 @@ class APIService {
                 }
             case .classFavorite(let classId):
                 return "/api/class/favorite?classId=\(classId)"
+            case .metaCategories:
+                return "/api/meta/categories"
             case .imagePresign:
                 return "/api/image/presign"
             case .license:
@@ -323,7 +326,7 @@ class APIService {
                 var params: Parameters = ["page": page, "size": size]
                 if let type { params["type"] = type }
                 return params
-            case .login,.classFavorite, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
+            case .login,.classFavorite, .metaCategories, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
                 return nil
             }
         }
@@ -377,6 +380,12 @@ class APIService {
             headers = ["Authorization": "Bearer \(token)"]
         }
         let response: ClassMapMarkerResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters, headers: headers)
+        return response.data
+    }
+
+    /// 카테고리 마스터 목록 (GET /api/meta/categories). 인증 불필요. 캐시는 CategoryMetaStore 사용
+    func getMetaCategories() async throws -> [CategoryMetaDTO] {
+        let response: CategoryMetaResponse = try await get(endPoint: Endpoint.metaCategories.path, parameters: nil, headers: nil)
         return response.data
     }
 

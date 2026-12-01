@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1C3E5F7092B4D6F8A1C3E51 /* CategoryMetaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */; };
 		0F4546836DAE4987B4794431 /* InquiryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C76E409C0A044A99A4E8932 /* InquiryModels.swift */; };
 		182482432F433B4F0A9C26CA /* MemberLookupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4767AB6206C6BBD37C134582 /* MemberLookupModels.swift */; };
 		910616B51740727AD4CB3D67 /* MemberLookupContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B6940A474F6EA16E1A812F /* MemberLookupContainer.swift */; };
@@ -171,6 +172,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMetaModels.swift; sourceTree = "<group>"; };
 		3C76E409C0A044A99A4E8932 /* InquiryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InquiryModels.swift; sourceTree = "<group>"; };
 		4767AB6206C6BBD37C134582 /* MemberLookupModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberLookupModels.swift; sourceTree = "<group>"; };
 		A5B6940A474F6EA16E1A812F /* MemberLookupContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberLookupContainer.swift; sourceTree = "<group>"; };
@@ -650,6 +652,7 @@
 			isa = PBXGroup;
 			children = (
 				1B8CBA31B30042C6BDEF0079 /* OpenedClassModels.swift */,
+				B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */,
 				1021C7DEF70A4E85AF8DAC36 /* ReservationHistoryModels.swift */,
 				809455CF4BE6492F959B1151 /* MemberInfoModels.swift */,
 				1FC29B4344D842448F5F5616 /* FaqModels.swift */,
@@ -1091,6 +1094,7 @@
 				4A4DE153CC9D4B3F96D815AC /* OpenedClassCategoryFilterSheet.swift in Sources */,
 				911743FC1DA14C678DCF926E /* OpenedClassListContainer.swift in Sources */,
 				48B495C34BFE4C9AA6BE64A5 /* OpenedClassListView.swift in Sources */,
+				A1C3E5F7092B4D6F8A1C3E51 /* CategoryMetaModels.swift in Sources */,
 				0BA59B98E9A2441CAEA3E92F /* ReservationHistoryModels.swift in Sources */,
 				F5D8264E2A7F457DBD7648CE /* ReservationHistoryContainer.swift in Sources */,
 				3A26C3460A644A9E91588A3B /* ReservationHistoryView.swift in Sources */,
