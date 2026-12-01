@@ -24,6 +24,11 @@ enum MyPageNavigationDestination: Hashable {
     case reservationHistory
     /// 지도자 "수련 미리보기" 목록 더보기 → 개설한 수련 목록 (OC_MO_1)
     case openedClassList
+    /// 요기니 "찜한 수련 목록" / "찜한 요가원 목록" 목록 더보기 → 수련 저장 목록 (BM_MO_1)
+    /// initialTab: 찜한 수련 더보기 → 하루수련, 찜한 요가원 더보기 → 정규수련
+    case savedClassList(initialTab: OpenedClassTab)
+    /// 수련 상세 (수련 저장 목록 수업 유닛 클릭)
+    case classDetail(classId: String)
     /// 세부항목 "이용약관" → 약관 목록 (TM_MO_1)
     case terms
     /// 약관 상세 웹뷰 (TU_MO_1 ~ TU_MO_4), 세부항목 "환불정책" 웹뷰
@@ -217,8 +222,12 @@ class MyPageTabContainer: ObservableObject {
             }
         case "memberLookup":
             state.navigationDestination = .memberLookup
+        case "favoriteClasses":
+            state.navigationDestination = .savedClassList(initialTab: .oneDay)
+        case "favoriteCenters":
+            state.navigationDestination = .savedClassList(initialTab: .regular)
         default:
-            print("📋 [마이페이지] \(sectionId) 목록 더보기 클릭 - TODO: 찜한 수련/요가원 목록 화면 이동")
+            print("📋 [마이페이지] \(sectionId) 목록 더보기 클릭 - 연결된 화면 없음")
         }
     }
     
@@ -229,10 +238,9 @@ class MyPageTabContainer: ObservableObject {
             // 클래스 상세 화면으로 이동
             log("클래스 상세 화면 이동: \(itemId)")
             // TODO: 네비게이션 처리
-        case "favoriteOneDayClasses", "favoriteRegularClasses":
-            // 찜한 클래스 상세 화면으로 이동
-            log("찜한 클래스 상세 화면 이동: \(itemId)")
-            // TODO: 네비게이션 처리
+        case "favoriteClasses", "favoriteCenters":
+            // 5a/5b 상품 유닛 이미지 클릭 → 상품 상세 (찜한 요가원은 정규 클래스 ID가 넘어옴)
+            state.navigationDestination = .classDetail(classId: itemId)
         default:
             log("Unknown section: \(sectionId)")
         }

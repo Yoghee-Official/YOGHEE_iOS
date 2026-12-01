@@ -10,11 +10,18 @@
 import SwiftUI
 
 struct OpenedClassCategoryFilterSheet: View {
+    /// 칩 섹션 목록. 기본값은 앱 하드코딩 코드표 (수련 저장 목록 BM_MO_1은 /api/meta/categories 기준으로 전달)
+    let sections: [CategoryFilterSection]
     let onApply: (Set<String>) -> Void
 
     @State private var selectedCodes: Set<String>
 
-    init(selectedCodes: Set<String>, onApply: @escaping (Set<String>) -> Void) {
+    init(
+        sections: [CategoryFilterSection] = CategoryFilterSection.hardcoded,
+        selectedCodes: Set<String>,
+        onApply: @escaping (Set<String>) -> Void
+    ) {
+        self.sections = sections
         _selectedCodes = State(initialValue: selectedCodes)
         self.onApply = onApply
     }
@@ -25,9 +32,9 @@ struct OpenedClassCategoryFilterSheet: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    chipGroup(title: "전문 수련 유형", items: YogaCodeHardcoded.types)
-                    chipGroup(title: "수련 태그 선택", items: YogaCodeHardcoded.categories)
-                    chipGroup(title: "이용 대상", items: YogaCodeHardcoded.targets)
+                    ForEach(sections) { section in
+                        chipGroup(title: section.title, items: section.items)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 16)
