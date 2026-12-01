@@ -133,6 +133,7 @@ class APIService {
         case centerDetail(centerId: String)
         case classMapSearch(query: ClassMapSearchQuery)
         case classFavorite(classId: String)
+        case favoriteClasses
         case metaCategories
         case imagePresign
         case license
@@ -200,6 +201,8 @@ class APIService {
                 }
             case .classFavorite(let classId):
                 return "/api/class/favorite?classId=\(classId)"
+            case .favoriteClasses:
+                return "/api/my/favorite"
             case .metaCategories:
                 return "/api/meta/categories"
             case .imagePresign:
@@ -326,7 +329,7 @@ class APIService {
                 var params: Parameters = ["page": page, "size": size]
                 if let type { params["type"] = type }
                 return params
-            case .login,.classFavorite, .metaCategories, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
+            case .login,.classFavorite, .favoriteClasses, .metaCategories, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
                 return nil
             }
         }
@@ -380,6 +383,14 @@ class APIService {
             headers = ["Authorization": "Bearer \(token)"]
         }
         let response: ClassMapMarkerResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters, headers: headers)
+        return response.data
+    }
+
+    /// 좋아요한 클래스 전체 목록 (GET /api/my/favorite). 수련 저장 목록(BM_MO_1) 화면 데이터.
+    func getFavoriteClasses() async throws -> [FavoriteClassDTO] {
+        guard let token = await getAccessToken() else { throw APIError.unauthorized }
+        let headers: HTTPHeaders = ["Authorization": "Bearer \(token)"]
+        let response: FavoriteClassListResponse = try await get(endPoint: Endpoint.favoriteClasses.path, parameters: nil, headers: headers)
         return response.data
     }
 

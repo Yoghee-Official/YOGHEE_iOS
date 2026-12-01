@@ -89,6 +89,19 @@ struct MyPageTabView: View {
                     ReservationHistoryView()
                 case .openedClassList:
                     OpenedClassListView()
+                case .savedClassList(let initialTab):
+                    SavedClassListView(
+                        initialTab: initialTab,
+                        onClassTap: { classId in
+                            navigationPath.append(MyPageNavigationDestination.classDetail(classId: classId))
+                        },
+                        onFavoritesChanged: {
+                            // 마이페이지 찜한 수련/요가원 모듈에도 반영
+                            container.handleIntent(.loadMyPageData)
+                        }
+                    )
+                case .classDetail(let classId):
+                    ClassDetailView(classId: classId)
                 case .terms:
                     TermsView()
                 case .policy(let policy):
