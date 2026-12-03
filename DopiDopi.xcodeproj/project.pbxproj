@@ -30,6 +30,8 @@
 		23949769BF0CD4261C41F547 /* ReservationCancelAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD16ABA8DBC806AB2B63F36 /* ReservationCancelAlertView.swift */; };
 		358438C6326DA79C06B5B50D /* LicenseCertificationAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4682ED84FB17E35BFADFE3C /* LicenseCertificationAlertView.swift */; };
 		3A26C3460A644A9E91588A3B /* ReservationHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9918085499E64089AFB48769 /* ReservationHistoryView.swift */; };
+		EF7E7C851239BBDD8A4C1DF4 /* ReservationCancelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6F894AFF664667F0C3D0A1 /* ReservationCancelView.swift */; };
+		CDA1C534E6EFEF221CAA9FA3 /* ReservationCancelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECF1FB3A384444679F63D83 /* ReservationCancelContainer.swift */; };
 		3B5E524A59A44FC2AD49EB2D /* PolicyType.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD968C0998CD4B72AE02FB61 /* PolicyType.swift */; };
 		483F302AEE2A4D4FB05B64C1 /* ExploreLocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 179A83046348446EB629C660 /* ExploreLocationManager.swift */; };
 		48B495C34BFE4C9AA6BE64A5 /* OpenedClassListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1B4DAE42860487F9E6B608D /* OpenedClassListView.swift */; };
@@ -323,6 +325,8 @@
 		809455CF4BE6492F959B1151 /* MemberInfoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberInfoModels.swift; sourceTree = "<group>"; };
 		8236EB37AF0F52694B00BB39 /* CenterManageAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterManageAlertView.swift; sourceTree = "<group>"; };
 		9918085499E64089AFB48769 /* ReservationHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationHistoryView.swift; sourceTree = "<group>"; };
+		EB6F894AFF664667F0C3D0A1 /* ReservationCancelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCancelView.swift; sourceTree = "<group>"; };
+		3ECF1FB3A384444679F63D83 /* ReservationCancelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCancelContainer.swift; sourceTree = "<group>"; };
 		9EB34BC78EC14B1D977C281B /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		E4FB5A87E71C4383A5377C51 /* PullToRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullToRefresh.swift; sourceTree = "<group>"; };
 		A1C0FFEE0000000000000002 /* NotificationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationModels.swift; sourceTree = "<group>"; };
@@ -1006,6 +1010,8 @@
 			children = (
 				9918085499E64089AFB48769 /* ReservationHistoryView.swift */,
 				AE360E1BB3794511B4CB281A /* ReservationHistoryContainer.swift */,
+				EB6F894AFF664667F0C3D0A1 /* ReservationCancelView.swift */,
+				3ECF1FB3A384444679F63D83 /* ReservationCancelContainer.swift */,
 			);
 			path = ReservationHistory;
 			sourceTree = "<group>";
@@ -1118,6 +1124,8 @@
 				0BA59B98E9A2441CAEA3E92F /* ReservationHistoryModels.swift in Sources */,
 				F5D8264E2A7F457DBD7648CE /* ReservationHistoryContainer.swift in Sources */,
 				3A26C3460A644A9E91588A3B /* ReservationHistoryView.swift in Sources */,
+				EF7E7C851239BBDD8A4C1DF4 /* ReservationCancelView.swift in Sources */,
+				CDA1C534E6EFEF221CAA9FA3 /* ReservationCancelContainer.swift in Sources */,
 				A9860B3A3726479494CA6824 /* TermsView.swift in Sources */,
 				188A5B40783A4835AAE7CA69 /* WithdrawalView.swift in Sources */,
 				0903342C164F4DFABB706C54 /* WithdrawalContainer.swift in Sources */,

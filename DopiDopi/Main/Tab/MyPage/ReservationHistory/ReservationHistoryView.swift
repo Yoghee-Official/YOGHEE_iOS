@@ -200,7 +200,8 @@ private struct ExpiredClassCardView: View {
 }
 
 // MARK: - 예약 유닛 공통 정보 (정규/하루수련)
-private struct ReservationClassInfo: View {
+/// 취소 요청(CL_MO_1) 수련 유닛에서도 같은 구성으로 사용
+struct ReservationClassInfo: View {
     let reservation: ReservationDTO
 
     var body: some View {
