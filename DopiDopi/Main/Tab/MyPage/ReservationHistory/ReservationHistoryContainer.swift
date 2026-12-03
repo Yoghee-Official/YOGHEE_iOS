@@ -54,6 +54,12 @@ class ReservationHistoryContainer: ObservableObject {
     @Published private(set) var state = ReservationHistoryState()
     /// 정렬을 연달아 바꿀 때 이전 요청 응답이 늦게 도착해 최신 결과를 덮어쓰지 않도록 이전 요청을 취소
     private var loadTask: Task<Void, Never>?
+    /// Alert_13 "확인" → 취소 요청(CL_MO_1) 화면 이동
+    private let onCancelRequest: (ReservationDTO) -> Void
+
+    init(onCancelRequest: @escaping (ReservationDTO) -> Void) {
+        self.onCancelRequest = onCancelRequest
+    }
 
     func handleIntent(_ intent: ReservationHistoryIntent) {
         switch intent {
@@ -81,7 +87,7 @@ class ReservationHistoryContainer: ObservableObject {
             guard let reservation = state.pendingCancel else { return }
             state.pendingCancel = nil
             // 취소 사유 선택·환불정보 확인 후 실제 취소(POST /api/my/reservations/{reservationId}/cancel)는 CL_MO_1에서 진행
-            print("💳 [내역 보기] 예약 및 결제 취소 확인 - TODO: 취소 요청(CL_MO_1) 이동 (reservationId: \(reservation.reservationId))")
+            onCancelRequest(reservation)
         }
     }
 

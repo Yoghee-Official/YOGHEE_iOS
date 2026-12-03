@@ -9,7 +9,12 @@
 import SwiftUI
 
 struct ReservationHistoryView: View {
-    @StateObject private var container = ReservationHistoryContainer()
+    @StateObject private var container: ReservationHistoryContainer
+
+    /// - onCancelRequest: Alert_13 "확인" → 취소 요청(CL_MO_1) 화면 이동
+    init(onCancelRequest: @escaping (ReservationDTO) -> Void) {
+        _container = StateObject(wrappedValue: ReservationHistoryContainer(onCancelRequest: onCancelRequest))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -531,6 +536,6 @@ private struct ReservationSortPopup: View {
 
 #Preview {
     NavigationStack {
-        ReservationHistoryView()
+        ReservationHistoryView(onCancelRequest: { _ in })
     }
 }
