@@ -61,9 +61,13 @@ struct ReviewModuleView: View {
     // MARK: - 8a 헤더 pill: "리뷰 ★4.0"
 
     private var reviewPillLabel: some View {
-        let label: Text = Text("리뷰 ").font(Font.pretendard(.bold, size: 14))
-            + Text("★").font(Font.pretendard(.regular, size: 14))
-            + Text(String(format: "%.1f", detail.rating)).font(Font.pretendard(.bold, size: 14))
+        var label: Text = Text("리뷰").font(Font.pretendard(.bold, size: 14))
+        // v0.10.0부터 서버가 별점을 내려주지 않으면 "리뷰"만 표시
+        if let rating = detail.rating {
+            label = label
+                + Text(" ★").font(Font.pretendard(.regular, size: 14))
+                + Text(String(format: "%.1f", rating)).font(Font.pretendard(.bold, size: 14))
+        }
         return label
             .foregroundColor(.DarkBlack)
             .padding(.horizontal, 12)
@@ -230,7 +234,9 @@ struct ReviewItemCard: View {
                 .pretendardFont(.medium, size: 10)
                 .foregroundColor(.Info)
             Spacer()
-            StarRatingView(rating: review.rating ?? 0)
+            if let rating = review.rating {
+                StarRatingView(rating: rating)
+            }
         }
     }
 

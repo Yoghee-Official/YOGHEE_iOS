@@ -14,7 +14,8 @@ struct CategoryClassDTO: Codable, Equatable {
     let images: [String]
     let masterId: String
     let masterName: String
-    let rating: Double
+    /// v0.10.0 서버에서 삭제됨 (구버전 응답 호환용으로만 유지)
+    let rating: Double?
     let review: Int
     let price: Int
     var favoriteCount: Int

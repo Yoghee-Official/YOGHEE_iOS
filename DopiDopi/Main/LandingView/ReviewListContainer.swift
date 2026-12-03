@@ -10,15 +10,11 @@ import SwiftUI
 enum ReviewSortOption: String, CaseIterable {
     case recent  = "recent"
     case oldest  = "oldest"
-    case desc    = "desc"
-    case asc     = "asc"
 
     var title: String {
         switch self {
         case .recent: return "최신순"
         case .oldest: return "오래된 순"
-        case .desc:   return "점수 높은 순"
-        case .asc:    return "점수 낮은 순"
         }
     }
 }
