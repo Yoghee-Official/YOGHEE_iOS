@@ -54,8 +54,8 @@ struct YogaClassItemView: View {
                         .frame(height: 16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     
-                    // 평점 (10px, Regular)
-                    Text("★ \(String(format: "%.1f", yogaClass.rating ?? 0.0)) (\((yogaClass.review ?? 0).formatted()))")
+                    // 평점 (10px, Regular). v0.10.0부터 서버가 별점을 내려주지 않으면 빈 줄로 높이만 유지
+                    Text(yogaClass.rating.map { "★ \(String(format: "%.1f", $0)) (\((yogaClass.review ?? 0).formatted()))" } ?? "")
                         .pretendardFont(.regular, size: 10)
                         .foregroundColor(.black)
                         .frame(height: 24)

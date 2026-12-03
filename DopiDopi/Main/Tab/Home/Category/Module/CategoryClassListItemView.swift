@@ -136,8 +136,11 @@ struct CategoryClassListItemView: View {
                 .infoTextStyle()
                 .lineLimit(1)
             
-            Text("★ \(String(format: "%.1f", categoryClass.rating)) (\(categoryClass.review))")
-                .infoTextStyle()
+            // v0.10.0부터 서버가 별점을 내려주지 않으면 표시 안 함
+            if let rating = categoryClass.rating {
+                Text("★ \(String(format: "%.1f", rating)) (\(categoryClass.review))")
+                    .infoTextStyle()
+            }
         }
     }
     

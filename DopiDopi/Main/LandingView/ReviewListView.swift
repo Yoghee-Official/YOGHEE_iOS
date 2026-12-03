@@ -7,13 +7,13 @@ import SwiftUI
 
 struct ReviewListView: View {
     let classId: String
-    let initialRating: Double
+    let initialRating: Double?
     let initialReviewCount: Int
 
     @StateObject private var container: ReviewListContainer
     @Environment(\.dismiss) private var dismiss
 
-    init(classId: String, initialRating: Double, initialReviewCount: Int) {
+    init(classId: String, initialRating: Double?, initialReviewCount: Int) {
         self.classId = classId
         self.initialRating = initialRating
         self.initialReviewCount = initialReviewCount
@@ -85,9 +85,12 @@ struct ReviewListView: View {
             }
 
             VStack(spacing: 8) {
-                Text(String(format: "%.1f", initialRating))
-                    .pretendardFont(.bold, size: 36)
-                    .foregroundColor(.DarkBlack)
+                // v0.10.0부터 서버가 별점을 내려주지 않으면 표시 안 함
+                if let initialRating {
+                    Text(String(format: "%.1f", initialRating))
+                        .pretendardFont(.bold, size: 36)
+                        .foregroundColor(.DarkBlack)
+                }
 
                 Text("총 리뷰 수 \(reviewCountFormatted)건")
                     .pretendardFont(.medium, size: 12)
@@ -295,7 +298,9 @@ private struct ReviewListItemView: View {
                 .pretendardFont(.medium, size: 10)
                 .foregroundColor(.Info)
             Spacer()
-            StarRatingView(rating: review.rating ?? 0)
+            if let rating = review.rating {
+                StarRatingView(rating: rating)
+            }
         }
     }
 

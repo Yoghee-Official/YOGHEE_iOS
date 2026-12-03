@@ -31,7 +31,8 @@ struct YogaClassDetailDTO: Codable {
     let favoriteCount: Int
     let isFavorite: Bool
     let reviewCount: Int
-    let rating: Double
+    /// v0.10.0 서버에서 삭제됨 (구버전 응답 호환용으로만 유지)
+    let rating: Double?
     let recentReviews: [YogaReviewDTO]
     let policy: PolicyInfo?
     let schedules: [ScheduleInfo]
@@ -55,7 +56,7 @@ struct YogaClassDetailDTO: Codable {
         favoriteCount = try c.decode(Int.self,             forKey: .favoriteCount)
         isFavorite    = try c.decode(Bool.self,            forKey: .isFavorite)
         reviewCount   = try c.decode(Int.self,             forKey: .reviewCount)
-        rating        = try c.decode(Double.self,          forKey: .rating)
+        rating        = try c.decodeIfPresent(Double.self, forKey: .rating)
         recentReviews = try c.decodeIfPresent([YogaReviewDTO].self, forKey: .recentReviews) ?? []
         policy        = try c.decodeIfPresent(PolicyInfo.self,     forKey: .policy)
         schedules     = try c.decodeIfPresent([ScheduleInfo].self, forKey: .schedules)     ?? []
@@ -67,7 +68,7 @@ struct YogaClassDetailDTO: Codable {
     init(classId: String, type: String, name: String, description: String?,
          price: Int, images: [String], thumbnail: String?,
          features: [FeatureInfo],
-         favoriteCount: Int, isFavorite: Bool, reviewCount: Int, rating: Double,
+         favoriteCount: Int, isFavorite: Bool, reviewCount: Int, rating: Double? = nil,
          recentReviews: [YogaReviewDTO], policy: PolicyInfo?,
          schedules: [ScheduleInfo], tickets: [TicketInfo], center: CenterInfo?,
          yogaTypes: [CategoryInfo] = [], trainingMethods: [CategoryInfo] = [], targets: [CategoryInfo] = [],

@@ -26,14 +26,16 @@ struct ClassInfoModuleView: View {
                 // 3b 평점 + 리뷰수
                 Button(action: onReviewTap) {
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text("★ \(formattedRating)")
-                            .pretendardFont(.medium, size: 12)
-                            .foregroundColor(.black)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .overlay(
-                                Capsule().stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                            )
+                        if let formattedRating {
+                            Text("★ \(formattedRating)")
+                                .pretendardFont(.medium, size: 12)
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .overlay(
+                                    Capsule().stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                                )
+                        }
                         Text("리뷰수 \(formattedReviewCount)개")
                             .pretendardFont(.regular, size: 11)
                             .foregroundColor(.gray)
@@ -79,9 +81,9 @@ struct ClassInfoModuleView: View {
         return chunked.joined(separator: "\n")
     }
 
-    /// 평점: 소수점 1자리
-    private var formattedRating: String {
-        String(format: "%.1f", detail.rating)
+    /// 평점: 소수점 1자리. v0.10.0부터 서버가 별점을 내려주지 않으면 nil (표시 안 함)
+    private var formattedRating: String? {
+        detail.rating.map { String(format: "%.1f", $0) }
     }
 
     /// 리뷰수: 99,999 초과 시 "99,999+"

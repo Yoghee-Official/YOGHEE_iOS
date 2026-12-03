@@ -109,7 +109,10 @@ struct ExploreClassCardView: View {
                 if let address {
                     Text(address)
                 }
-                Text("★ \(String(format: "%.1f", item.avgRating ?? 0)) (\(item.reviewCount ?? 0))")
+                // v0.10.0부터 서버가 별점을 내려주지 않으면 표시 안 함
+                if let avgRating = item.avgRating {
+                    Text("★ \(String(format: "%.1f", avgRating)) (\(item.reviewCount ?? 0))")
+                }
             }
             .pretendardFont(.regular, size: 10)
             .foregroundColor(.white)
