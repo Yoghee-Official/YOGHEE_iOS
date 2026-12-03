@@ -57,7 +57,7 @@ struct MyReservationListResponse: Codable {
 }
 
 // MARK: - 예약 내역 (ReservationDto)
-struct ReservationDTO: Codable, Identifiable, Equatable {
+struct ReservationDTO: Codable, Identifiable, Hashable {
     /// 취소·환불 API 경로에 사용
     let reservationId: String
     let classId: String?
@@ -151,12 +151,19 @@ enum ReservationDateParser {
     }
 
     private static let dayFormatter = displayFormatter("yyyy년 MM월 dd일")
+    private static let dashedDayFormatter = displayFormatter("yyyy-MM-dd")
     private static let timeFormatter = displayFormatter("a h:mm")
 
     /// "2026년 02월 28일"
     static func dayText(_ date: Date?) -> String {
         guard let date else { return "" }
         return dayFormatter.string(from: date)
+    }
+
+    /// "2025-12-01" (취소 요청(CL_MO_1) 결제 일자)
+    static func dashedDayText(_ date: Date?) -> String {
+        guard let date else { return "" }
+        return dashedDayFormatter.string(from: date)
     }
 
     /// "오전 9:00"
@@ -173,4 +180,52 @@ enum ReservationDateParser {
         formatter.dateFormat = pattern
         return formatter
     }
+}
+
+// MARK: - 취소 요청(CL_MO_1)
+
+/// 2b: 취소 사유 (선택한 문구를 그대로 reason으로 전송)
+enum ReservationCancelReason: String, CaseIterable {
+    case couponChanged = "쿠폰/할인 혜택 변경"
+    case optionChanged = "예약 옵션 변경"
+    case noLongerWanted = "예약 의사 없어짐"
+
+    var title: String { rawValue }
+}
+
+/// 예약 취소 전 예상 환불 정보 - GET /api/my/reservations/{reservationId}/cancellation-preview (CancellationPreviewResponseDto)
+/// 실제 응답이 {code, status, data}로 래핑될 수 있어 모든 필드를 옵셔널로 받는다
+struct CancellationPreviewDTO: Codable, Equatable {
+    let reservationId: String?
+    /// 실제 결제 금액 → 3a "결제 취소 금액"
+    let paidAmount: Int?
+    /// 적용 환불률(%)
+    let refundRate: Int?
+    /// 예상 환불 금액
+    let refundableAmount: Int?
+    /// 환불되지 않는 금액 → 3a "결제 할인 취소 금액"
+    let nonRefundableAmount: Int?
+    /// 적용된 정책의 수련 시작 전 기준 시간
+    let policyHoursBefore: Int?
+    /// 수련 시작까지 남은 분
+    let minutesBeforeClass: Int?
+    let classStartsAt: String?
+    /// 사용자 안내 문구 (예: "현재 취소하면 결제 금액의 50%가 환불됩니다.")
+    let message: String?
+}
+
+/// 예약 취소·환불 처리 결과 - POST /api/my/reservations/{reservationId}/cancel (CancelPaymentResponseDto)
+struct CancelReservationResultDTO: Codable, Equatable {
+    /// READY / CONFIRMING / COMPLETED / CLOSED / CANCELLED / FAILED / REFUNDED / CANCELLED_NO_REFUND / REFUND_PENDING
+    let status: String?
+    let paymentId: String?
+    let cancellationId: String?
+    let cancellationStatus: String?
+    let refundedAmount: Int?
+    let paidAmount: Int?
+    let refundRate: Int?
+    let nonRefundableAmount: Int?
+    let reason: String?
+    let processedAt: String?
+    let message: String?
 }

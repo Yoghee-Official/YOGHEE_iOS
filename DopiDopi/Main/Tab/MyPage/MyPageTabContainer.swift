@@ -22,6 +22,8 @@ enum MyPageNavigationDestination: Hashable {
     case centerManage
     /// 요기니 "수련 미리보기" 목록 더보기 → 내역 보기 (RC_MO_1)
     case reservationHistory
+    /// 내역 보기 "예약 및 결제 취소하기" → Alert_13 확인 → 취소 요청 (CL_MO_1)
+    case reservationCancel(reservation: ReservationDTO)
     /// 지도자 "수련 미리보기" 목록 더보기 → 개설한 수련 목록 (OC_MO_1)
     case openedClassList
     /// 요기니 "찜한 수련 목록" / "찜한 요가원 목록" 목록 더보기 → 수련 저장 목록 (BM_MO_1)

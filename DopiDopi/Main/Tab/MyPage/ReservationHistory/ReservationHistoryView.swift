@@ -9,7 +9,12 @@
 import SwiftUI
 
 struct ReservationHistoryView: View {
-    @StateObject private var container = ReservationHistoryContainer()
+    @StateObject private var container: ReservationHistoryContainer
+
+    /// - onCancelRequest: Alert_13 "확인" → 취소 요청(CL_MO_1) 화면 이동
+    init(onCancelRequest: @escaping (ReservationDTO) -> Void) {
+        _container = StateObject(wrappedValue: ReservationHistoryContainer(onCancelRequest: onCancelRequest))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -200,7 +205,8 @@ private struct ExpiredClassCardView: View {
 }
 
 // MARK: - 예약 유닛 공통 정보 (정규/하루수련)
-private struct ReservationClassInfo: View {
+/// 취소 요청(CL_MO_1) 수련 유닛에서도 같은 구성으로 사용
+struct ReservationClassInfo: View {
     let reservation: ReservationDTO
 
     var body: some View {
@@ -530,6 +536,6 @@ private struct ReservationSortPopup: View {
 
 #Preview {
     NavigationStack {
-        ReservationHistoryView()
+        ReservationHistoryView(onCancelRequest: { _ in })
     }
 }

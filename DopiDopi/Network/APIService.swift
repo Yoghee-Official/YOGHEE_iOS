@@ -147,6 +147,7 @@ class APIService {
         case cancelLeaderReservation(reservationId: String)
         case myReservations(status: String?, sort: String?)
         case cancelMyReservation(reservationId: String)
+        case cancellationPreview(reservationId: String)
         case leaderClasses
         case leaderClass(classId: String)
         case myInfo
@@ -229,6 +230,8 @@ class APIService {
                 return "/api/my/reservations"
             case .cancelMyReservation(let reservationId):
                 return "/api/my/reservations/\(reservationId)/cancel"
+            case .cancellationPreview(let reservationId):
+                return "/api/my/reservations/\(reservationId)/cancellation-preview"
             case .leaderClasses:
                 return "/api/leader/classes"
             case .myInfo:
@@ -329,7 +332,7 @@ class APIService {
                 var params: Parameters = ["page": page, "size": size]
                 if let type { params["type"] = type }
                 return params
-            case .login,.classFavorite, .favoriteClasses, .metaCategories, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
+            case .login,.classFavorite, .favoriteClasses, .metaCategories, .categoryDetail, .notificationDetail, .notificationsReadAll, .notificationHide, .myPage, .centerList, .centerDetail, .imagePresign, .license, .classRegister, .feed, .classDetail, .reviews, .sessionAttendance, .cancelLeaderReservation, .cancelMyReservation, .cancellationPreview, .leaderClasses, .leaderClass, .myInfo, .withdrawal, .withdrawalCheck, .faqCategories, .inquiryCategories, .inquiryCreate, .leaderMemberDetail, .leaderMemberTicketsPause, .leaderMemberTicketsResume:
                 return nil
             }
         }
@@ -642,15 +645,26 @@ class APIService {
         return response.data
     }
 
+    /// 요기니 예약 취소 예상 환불 조회 (GET /api/my/reservations/{reservationId}/cancellation-preview). 취소 요청(CL_MO_1) 환불정보.
+    /// 저장된 환불 정책과 수련 시작까지 남은 시간 기준 계산값이며, 실제 취소 시 서버가 다시 계산함
+    func getCancellationPreview(reservationId: String) async throws -> CancellationPreviewDTO {
+        guard let token = await getAccessToken() else { throw APIError.unauthorized }
+        let headers: HTTPHeaders = ["Authorization": "Bearer \(token)"]
+        let response: NotificationAPIResponse<CancellationPreviewDTO> = try await get(endPoint: Endpoint.cancellationPreview(reservationId: reservationId).path, headers: headers)
+        return response.data
+    }
+
     /// 요기니 예약 취소·환불 (POST /api/my/reservations/{reservationId}/cancel). 서버가 환불 정책을 다시 계산해 환불함.
-    /// 취소 요청(CL_MO_1) 화면의 "취소 요청" 버튼에서 취소 사유(reason)와 함께 호출 예정
-    func cancelMyReservation(reservationId: String, reason: String? = nil) async throws {
+    /// 취소 요청(CL_MO_1) 화면의 Alert_14 "확인"에서 취소 사유(reason)와 함께 호출
+    @discardableResult
+    func cancelMyReservation(reservationId: String, reason: String? = nil) async throws -> CancelReservationResultDTO {
         guard let token = await getAccessToken() else { throw APIError.unauthorized }
         let headers: HTTPHeaders = ["Authorization": "Bearer \(token)", "Content-Type": "application/json"]
         let body = CancelReservationRequestDTO(reason: reason)
         let data = try JSONEncoder().encode(body)
         guard let parameters = try JSONSerialization.jsonObject(with: data) as? Parameters else { throw APIError.invalidResponse }
-        let _: APIEmptyResponse = try await post(endPoint: Endpoint.cancelMyReservation(reservationId: reservationId).path, parameters: parameters, headers: headers)
+        let response: NotificationAPIResponse<CancelReservationResultDTO> = try await post(endPoint: Endpoint.cancelMyReservation(reservationId: reservationId).path, parameters: parameters, headers: headers)
+        return response.data
     }
     
     /// 지도자가 개설한 수련 목록 (GET /api/leader/classes). 개설한 수련 목록(OC_MO_1) 화면 데이터.

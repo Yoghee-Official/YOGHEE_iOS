@@ -86,7 +86,12 @@ struct MyPageTabView: View {
                 case .centerManage:
                     CenterManageView()
                 case .reservationHistory:
-                    ReservationHistoryView()
+                    ReservationHistoryView(onCancelRequest: { reservation in
+                        navigationPath.append(MyPageNavigationDestination.reservationCancel(reservation: reservation))
+                    })
+                case .reservationCancel(let reservation):
+                    // 취소 완료 시 스스로 닫히며, 내역 보기는 다시 나타날 때(onAppear) 목록을 새로 불러옴
+                    ReservationCancelView(reservation: reservation)
                 case .openedClassList:
                     OpenedClassListView()
                 case .savedClassList(let initialTab):
