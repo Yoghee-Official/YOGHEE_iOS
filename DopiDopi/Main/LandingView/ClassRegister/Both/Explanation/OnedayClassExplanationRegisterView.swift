@@ -85,8 +85,8 @@ struct OnedayClassExplanationRegisterView: View {
         .background(Color.SandBeige)
         .customNavigationBar(
             title: navigationTitle,
-            trailingTitle: isRegularStudioFlow ? "문의하기" : nil,
-            onTrailingTap: isRegularStudioFlow ? { handleInquiryTap() } : nil
+            trailingTitle: "문의하기",
+            onTrailingTap: { handleInquiryTap() }
         )
         .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .onAppear {
