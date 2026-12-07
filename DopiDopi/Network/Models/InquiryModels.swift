@@ -75,6 +75,12 @@ struct InquiryDto: Codable, Equatable, Identifiable {
 
     var id: String { inquiryId }
 
+    /// 목록 제목은 문의 유형 표시명. 유형이 없으면 서버 title로 대체 (v0.9.2 이전 문의는 title이 내용 앞부분)
+    var displayTitle: String {
+        if let categoryLabel, !categoryLabel.isEmpty { return categoryLabel }
+        return title
+    }
+
     var inquiryStatus: InquiryStatus? { status.flatMap(InquiryStatus.init(rawValue:)) }
 
     /// 접수완료·답변대기는 펼쳐도 내용까지만 노출
