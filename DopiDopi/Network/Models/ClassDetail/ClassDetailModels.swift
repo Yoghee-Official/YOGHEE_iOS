@@ -198,7 +198,11 @@ struct ReviewPageResponse: Codable {
 struct ReviewPageDTO: Codable {
     let reviews: [YogaReviewDTO]
     let page: Int
+    /// 현재 탭 기준 전체 페이지 수
     let totalPages: Int
+    /// 총 수련 기록 수 (RV_MO_1 2b). 나만 보기·지도자만 보기 기록도 포함
     let totalCount: Int
+    /// 현재 탭에서 조회자가 볼 수 있는 기록 수
+    let tabCount: Int?
     let hasNext: Bool
 }

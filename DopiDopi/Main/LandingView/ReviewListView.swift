@@ -8,16 +8,17 @@ import SwiftUI
 struct ReviewListView: View {
     let classId: String
     let initialRating: Double?
-    let initialReviewCount: Int
 
     @StateObject private var container: ReviewListContainer
+    @ObservedObject private var authManager = AuthManager.shared
     @Environment(\.dismiss) private var dismiss
 
+    /// - initialRating: 수업 상세의 rating (v0.10.0부터 서버가 내려주지 않으면 숨김)
+    /// - initialReviewCount: 첫 응답 전까지 보여줄 총 수련 기록 수 (수업 상세의 reviewCount)
     init(classId: String, initialRating: Double?, initialReviewCount: Int) {
         self.classId = classId
         self.initialRating = initialRating
-        self.initialReviewCount = initialReviewCount
-        _container = StateObject(wrappedValue: ReviewListContainer(classId: classId))
+        _container = StateObject(wrappedValue: ReviewListContainer(classId: classId, initialTotalCount: initialReviewCount))
     }
 
     var body: some View {
@@ -27,7 +28,7 @@ struct ReviewListView: View {
                 VStack(spacing: 0) {
                     ratingHeader
                     dividerLine
-                    sortChips
+                    visibilityChips
                     reviewList
                 }
             }
@@ -40,9 +41,25 @@ struct ReviewListView: View {
         .task {
             container.handleIntent(.load)
         }
+        // 비로그인 상태에서 나만 보기·지도자만 보기를 누르면 로그인 화면 노출
+        .sheet(isPresented: Binding(
+            get: { container.state.showLoginSheet },
+            set: { isPresented in
+                if !isPresented && container.state.showLoginSheet {
+                    container.handleIntent(authManager.isAuthenticated ? .loginSucceeded : .loginDismissed)
+                }
+            }
+        )) {
+            LoginView()
+        }
+        .onChange(of: authManager.isAuthenticated) { isAuthenticated in
+            if isAuthenticated && container.state.showLoginSheet {
+                container.handleIntent(.loginSucceeded)
+            }
+        }
     }
 
-    // MARK: - Navigation Bar
+    // MARK: - 1a·1b Navigation Bar
 
     private var navigationBar: some View {
         ZStack {
@@ -58,14 +75,14 @@ struct ReviewListView: View {
             }
             .padding(.horizontal, 24)
 
-            Text("리뷰 목록")
+            Text("수련 기록")
                 .pretendardFont(.bold, size: 20)
                 .foregroundColor(.DarkBlack)
         }
         .frame(height: 60)
     }
 
-    // MARK: - Rating Header
+    // MARK: - 2a~2c 별점 + 총 수련 기록 수 + 일러스트
 
     private var ratingHeader: some View {
         ZStack {
@@ -92,7 +109,7 @@ struct ReviewListView: View {
                         .foregroundColor(.DarkBlack)
                 }
 
-                Text("총 리뷰 수 \(reviewCountFormatted)건")
+                Text("총 수련 기록 수 \(totalCountFormatted)")
                     .pretendardFont(.medium, size: 12)
                     .foregroundColor(.Info)
             }
@@ -101,14 +118,15 @@ struct ReviewListView: View {
         .frame(height: 160)
     }
 
-    private var reviewCountFormatted: String {
-        let count = container.state.totalCount > 0 ? container.state.totalCount : initialReviewCount
+    /// 최대 99,999까지 노출, 초과 시 99,999+
+    private var totalCountFormatted: String {
+        let count = container.state.totalCount
         if count > 99_999 { return "99,999+" }
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         return formatter.string(from: NSNumber(value: count)) ?? "\(count)"
     }
-    
+
     // MARK: - Divider
 
     private var dividerLine: some View {
@@ -119,13 +137,13 @@ struct ReviewListView: View {
             .padding(.bottom, 20)
     }
 
-    // MARK: - Sort Chips
+    // MARK: - 공개 범위 칩 (전체 / 나만 보기 / 지도자만 보기)
 
-    private var sortChips: some View {
+    private var visibilityChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(ReviewSortOption.allCases, id: \.rawValue) { option in
-                    sortChip(option)
+                ForEach(ReviewVisibilityTab.allCases, id: \.self) { tab in
+                    visibilityChip(tab)
                 }
             }
             .padding(.horizontal, 20)
@@ -133,21 +151,30 @@ struct ReviewListView: View {
         .padding(.bottom, 20)
     }
 
-    private func sortChip(_ option: ReviewSortOption) -> some View {
-        let isSelected = container.state.sort == option
+    private func visibilityChip(_ tab: ReviewVisibilityTab) -> some View {
+        let isSelected = container.state.selectedTab == tab
         return Button {
-            container.handleIntent(.changeSort(option))
+            container.handleIntent(.selectTab(tab))
         } label: {
-            Text(option.title)
+            Text(tab.title)
                 .pretendardFont(.medium, size: 12)
                 .foregroundColor(.DarkBlack)
+                .tracking(-0.408)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(
-                    isSelected
-                        ? Color(red: 214/255, green: 246/255, blue: 149/255)
-                        : Color.Background
-                )
+                .background {
+                    if isSelected {
+                        EllipticalGradient(
+                            stops: [
+                                .init(color: .NatureGreen, location: 0.40),
+                                .init(color: .NatureGreenLight, location: 1.00)
+                            ],
+                            center: .center
+                        )
+                    } else {
+                        Color.Background
+                    }
+                }
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -161,12 +188,27 @@ struct ReviewListView: View {
                 LoadingView()
                     .frame(maxWidth: .infinity)
                     .padding(.top, 60)
+            } else if let errorMessage = container.state.errorMessage, container.state.reviews.isEmpty {
+                VStack(spacing: 16) {
+                    Text(errorMessage)
+                        .pretendardFont(.medium, size: 12)
+                        .foregroundColor(.Info)
+                        .multilineTextAlignment(.center)
+                    Button("다시 시도") {
+                        container.handleIntent(.load)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 60)
+                .padding(.horizontal, 24)
             } else if container.state.reviews.isEmpty {
-                Text("등록된 리뷰가 없습니다.")
-                    .pretendardFont(.medium, size: 14)
-                    .foregroundColor(.Info)
+                Text("첫 수련 기록을 남겨보세요!")
+                    .pretendardFont(.medium, size: 12)
+                    .foregroundColor(.DarkBlack)
+                    .tracking(-0.408)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 60)
+                    .padding(.top, 172)
             } else {
                 LazyVStack(spacing: 16) {
                     ForEach(container.state.reviews, id: \.reviewId) { review in
@@ -187,7 +229,7 @@ struct ReviewListView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 12)
                 .padding(.bottom, 40)
             }
         }
@@ -207,16 +249,21 @@ private struct ReviewListItemView: View {
                 reviewImage(urlStr)
             }
 
-            // 프로필 + 날짜/별점 + 리뷰 텍스트
+            // 프로필 → 공개 범위 → 기록 내용 → 날짜
             VStack(alignment: .leading, spacing: 12) {
                 profileRow
-                dateAndStarsRow
+                visibilityTag
                 if let content = review.content, !content.isEmpty {
                     Text(content)
                         .pretendardFont(.medium, size: 12)
                         .foregroundColor(.DarkBlack)
+                        .tracking(-0.408)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                Text(formattedDate)
+                    .pretendardFont(.medium, size: 10)
+                    .foregroundColor(.Info)
+                    .tracking(-0.408)
             }
         }
         .padding(.top, 12)
@@ -290,17 +337,22 @@ private struct ReviewListItemView: View {
         .clipShape(Circle())
     }
 
-    // MARK: - Date + Stars Row
+    // MARK: - 공개 범위 태그 (전체 공개 / 나만 보기 / 지도자만 보기)
 
-    private var dateAndStarsRow: some View {
-        HStack {
-            Text(formattedDate)
+    @ViewBuilder
+    private var visibilityTag: some View {
+        if let label = review.visibilityLabel, !label.isEmpty {
+            Text(label)
                 .pretendardFont(.medium, size: 10)
-                .foregroundColor(.Info)
-            Spacer()
-            if let rating = review.rating {
-                StarRatingView(rating: rating)
-            }
+                .foregroundColor(.DarkBlack)
+                .tracking(-0.408)
+                .padding(.horizontal, 8)
+                .frame(height: 28)
+                .background(Color.CleanWhite)
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule().stroke(Color.Background, lineWidth: 1)
+                )
         }
     }
 

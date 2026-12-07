@@ -110,6 +110,10 @@ struct YogaReviewDTO: Codable, Equatable {
     let content: String?
     let rating: Double?
     let createdAt: String?
+    /// 공개 범위 (PUBLIC: 전체 공개 / PRIVATE: 나만 보기 / INSTRUCTOR: 지도자만 보기)
+    var visibility: String? = nil
+    /// 공개 범위 문구 (수련 기록 카드 태그)
+    var visibilityLabel: String? = nil
 }
 
 struct CategoryDTO: Codable, Hashable {
