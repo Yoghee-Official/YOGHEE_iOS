@@ -65,6 +65,17 @@ struct YogaClassScheduleItemView: View {
                             .lineLimit(1)
                         
                         HStack(spacing: 6.ratio()) {
+                            // 정규/하루 구분
+                            if let typeLabel = item.typeLabel {
+                                Text(typeLabel)
+                                    .pretendardFont(.medium, size: 10)
+                                    .foregroundColor(.DarkBlack)
+
+                                Rectangle()
+                                    .fill(Color.DarkBlack)
+                                    .frame(width: 1, height: 10.ratio())
+                            }
+
                             Text(item.address ?? "")
                                 .pretendardFont(.medium, size: 10)
                                 .foregroundColor(.DarkBlack)
@@ -135,7 +146,8 @@ struct YogaClassScheduleItemView: View {
                 thumbnailUrl: "https://via.placeholder.com/48",
                 address: "서울 관악구",
                 attendance: 23,
-                isPast: false
+                isPast: false,
+                type: "O"
             ),
             onTap: {}
         )

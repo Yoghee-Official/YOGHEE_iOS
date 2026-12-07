@@ -104,8 +104,19 @@ struct YogaClassScheduleDTO: Codable, Equatable, Identifiable {
     var trainingMethods: [String]? = nil
     /// 실제 수업 세션 아이디. 출석체크(지도자용 세션 API)에 사용하며, 없으면 classId로 대체
     var sessionId: String? = nil
+    /// 수련 타입 (R: 정규수련, O: 하루수련)
+    var type: String? = nil
 
     var id: String { sessionId ?? classId }
+
+    /// 정규/하루 구분 표시 문구. 타입이 없거나 알 수 없으면 nil
+    var typeLabel: String? {
+        switch type {
+        case "R": return "정규수련"
+        case "O": return "하루수련"
+        default: return nil
+        }
+    }
 }
 
 //struct FavoriteOneDayClassDTO: Codable, Equatable {
