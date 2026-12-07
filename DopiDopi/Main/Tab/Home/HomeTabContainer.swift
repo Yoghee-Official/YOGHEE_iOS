@@ -107,13 +107,20 @@ class HomeTabContainer: ObservableObject {
         
         Task { @MainActor in
             do {
+                let classType = state.selectedClassType
+                // 하루수련 취향탐색 카테고리의 이름·이미지는 카테고리 메타 API 기준 (실패해도 홈은 노출, 카테고리 모듈만 숨김)
+                async let categoryMeta: [CategoryMetaDTO] = classType == .oneDay
+                    ? ((try? await CategoryMetaStore.shared.categories()) ?? [])
+                    : []
+
                 // APIService를 사용하여 메인 데이터 조회
                 let response = try await APIService.shared.getMainData(
-                    type: state.selectedClassType.rawValue
+                    type: classType.rawValue
                 )
+                let meta = await categoryMeta
                 
                 await MainActor.run {
-                    self.state.sections = self.createSections(from: response.data, classType: self.state.selectedClassType)
+                    self.state.sections = self.createSections(from: response.data, classType: classType, categoryMeta: meta)
                     self.state.connectionError = nil
                     self.state.isLoading = false
                     self.state.isRefreshing = false
@@ -135,14 +142,14 @@ class HomeTabContainer: ObservableObject {
         }
     }
     
-    private func createSections(from data: MainDataDTO, classType: ClassType) -> [HomeSection] {
+    private func createSections(from data: MainDataDTO, classType: ClassType, categoryMeta: [CategoryMetaDTO]) -> [HomeSection] {
         var sections: [HomeSection] = []
         
-        // layoutOrder에 따라 섹션 생성 (yogaCategory는 layoutOrder에 포함되면 하드코딩 데이터로 노출)
+        // layoutOrder에 따라 섹션 생성 (yogaCategory는 layoutOrder에 포함되면 고정 코드 순서 + 카테고리 메타로 노출)
         for layoutType in data.layoutOrder {
             let title = layoutType.text ?? ""
             
-            if let section = HomeSection.create(fromKey: layoutType.key, title: title, data: data, classType: classType) {
+            if let section = HomeSection.create(fromKey: layoutType.key, title: title, data: data, classType: classType, categoryMeta: categoryMeta) {
                 sections.append(section)
             }
         }

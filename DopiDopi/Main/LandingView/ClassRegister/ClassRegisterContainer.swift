@@ -604,7 +604,10 @@ class ClassRegisterContainer: ObservableObject {
             type: classType,
             name: previewName,
             description: s.description.nilIfEmpty,
-            price: isRegular ? 0 : (Int(s.pricePerSession.replacingOccurrences(of: ",", with: "")) ?? 0),
+            price: isRegular ? nil : (Int(s.pricePerSession.replacingOccurrences(of: ",", with: "")) ?? 0),
+            // 정규수련 미리보기는 서버 상세와 동일하게 가격 대신 모집 상태 노출
+            recruitStatus: isRegular ? "RECRUITING" : nil,
+            recruitStatusLabel: isRegular ? "모집중" : nil,
             images: [],
             thumbnail: nil,
             features: features,

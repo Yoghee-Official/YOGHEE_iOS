@@ -444,7 +444,7 @@ private struct InquiryItemView: View {
             Button(action: onTap) {
                 HStack(spacing: 8) {
                     HStack(spacing: 8) {
-                        Text(inquiry.title)
+                        Text(inquiry.displayTitle)
                             .pretendardFont(.bold, size: 14)
                             .foregroundColor(.DarkBlack)
                             .tracking(-0.408)

@@ -34,7 +34,10 @@ enum CategoryItemSize: Equatable {
 struct CategoryItemView: View {
     let category: CategoryDTO
     let size: CategoryItemSize
+    /// 로컬 에셋 배경 (정규수련 위치탐색)
     var backgroundImageName: String? = nil
+    /// 서버 이미지 배경 (하루수련 취향탐색, 카테고리 메타 imageUrl). 없거나 실패하면 흰 배경
+    var backgroundImageURL: String? = nil
     let onTap: () -> Void
 
     var body: some View {
@@ -57,15 +60,31 @@ struct CategoryItemView: View {
                 .aspectRatio(contentMode: .fill)
                 .frame(width: size.width, height: size.height)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
+        } else if let urlString = backgroundImageURL, !urlString.isEmpty, let url = URL(string: urlString) {
+            AsyncImage(url: url) { phase in
+                if let image = phase.image {
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    plainBackground
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.white)
-                .frame(width: size.width, height: size.height)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.Background.opacity(0.8), lineWidth: 1)
-                )
+            plainBackground
         }
+    }
+
+    private var plainBackground: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color.white)
+            .frame(width: size.width, height: size.height)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color.Background.opacity(0.8), lineWidth: 1)
+            )
     }
 
     @ViewBuilder
@@ -90,19 +109,18 @@ struct CategoryItemView: View {
 #Preview {
     HStack {
         CategoryItemView(
-            category: CategoryDTO(categoryId: "4", name: "이색요가"),
+            category: CategoryDTO(categoryId: "unique_yoga", name: "이색 요가"),
             size: .large,
-            backgroundImageName: "OnedayCategory1",
             onTap: {}
         )
         VStack(spacing: 4) {
             HStack(spacing: 6) {
-                CategoryItemView(category: CategoryDTO(categoryId: "1", name: "릴렉스"), size: .small, backgroundImageName: "OnedayCategory2", onTap: {})
-                CategoryItemView(category: CategoryDTO(categoryId: "2", name: "파워"), size: .small, backgroundImageName: "OnedayCategory3", onTap: {})
+                CategoryItemView(category: CategoryDTO(categoryId: "relax", name: "릴렉스"), size: .small, onTap: {})
+                CategoryItemView(category: CategoryDTO(categoryId: "power", name: "파워"), size: .small, onTap: {})
             }
             HStack(spacing: 6) {
-                CategoryItemView(category: CategoryDTO(categoryId: "3", name: "초심자"), size: .small, backgroundImageName: "OnedayCategory4", onTap: {})
-                CategoryItemView(category: CategoryDTO(categoryId: "5", name: "전통 요가"), size: .small, backgroundImageName: "OnedayCategory5", onTap: {})
+                CategoryItemView(category: CategoryDTO(categoryId: "seoul", name: "서울"), size: .small, backgroundImageName: "RegularCategory2", onTap: {})
+                CategoryItemView(category: CategoryDTO(categoryId: "traditional_yoga", name: "전통 요가"), size: .small, onTap: {})
             }
         }
     }

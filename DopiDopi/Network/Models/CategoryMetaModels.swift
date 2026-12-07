@@ -4,7 +4,7 @@
 //
 //  카테고리 마스터 목록 (GET /api/meta/categories) - 필터 칩 선택지
 //  - 로그인 없이 호출 가능
-//  - YogaCodeHardcoded를 대체할 서버 기준 코드표. 현재는 수련 저장 목록(BM_MO_1) 필터에서 사용
+//  - YogaCodeHardcoded를 대체할 서버 기준 코드표. 현재는 수련 저장 목록(BM_MO_1) 필터, 홈 취향탐색 카테고리 이름·이미지에서 사용
 //
 
 import Foundation
@@ -24,6 +24,8 @@ struct CategoryMetaDTO: Codable, Equatable {
     let name: String
     /// YOGA_TYPE / TRAINING_METHOD / TARGET
     let groupCode: String
+    /// 카테고리 이미지 URL. 등록된 이미지가 없으면 null
+    let imageUrl: String?
 }
 
 // MARK: - 필터 팝업 섹션

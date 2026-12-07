@@ -11,8 +11,9 @@ struct OneDayCategoryModuleView: View {
     let items: [CategoryDTO]
     let onItemTap: (String) -> Void
 
-    // items[0] → large 카드 (OnedayCategory1)
-    // items[1~4] → 2x2 그리드 (OnedayCategory2~5)
+    // items[0] → large 카드
+    // items[1~4] → 2x2 그리드
+    // 배경 이미지는 서버(카테고리 메타 imageUrl) 기준. 없으면 흰 배경
     private var featuredItem: CategoryDTO? { items.first }
     private var gridItems: [CategoryDTO] { Array(items.dropFirst()) }
 
@@ -22,7 +23,7 @@ struct OneDayCategoryModuleView: View {
                 CategoryItemView(
                     category: featured,
                     size: .large,
-                    backgroundImageName: "OnedayCategory1",
+                    backgroundImageURL: featured.imageUrl,
                     onTap: { onItemTap(featured.categoryId) }
                 )
             }
@@ -38,7 +39,7 @@ struct OneDayCategoryModuleView: View {
                     CategoryItemView(
                         category: gridItems[index],
                         size: .small,
-                        backgroundImageName: "OnedayCategory\(index + 2)",
+                        backgroundImageURL: gridItems[index].imageUrl,
                         onTap: { onItemTap(gridItems[index].categoryId) }
                     )
                 }

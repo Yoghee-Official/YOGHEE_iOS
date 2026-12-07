@@ -11,15 +11,19 @@ struct PriceReservationBarView: View {
     let onInquiry: () -> Void
     let onReservation: () -> Void
 
+    /// MVP 정규수련은 가격 없이 모집 상태만 노출
+    private var isRegular: Bool { detail.type == "R" }
+
     private var discountRate: Int? {
-        guard let rate = detail.policy?.discountRate, rate > 0 else { return nil }
+        guard !isRegular, let rate = detail.policy?.discountRate, rate > 0 else { return nil }
         return rate
     }
 
-    private var formattedPrice: String {
+    private var formattedPrice: String? {
+        guard let price = detail.price else { return nil }
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        return (formatter.string(from: NSNumber(value: detail.price)) ?? "\(detail.price)") + "원"
+        return (formatter.string(from: NSNumber(value: price)) ?? "\(price)") + "원"
     }
 
     var body: some View {
@@ -35,18 +39,9 @@ struct PriceReservationBarView: View {
 
             // 9b + 9c + 9d — 92pt NatureGreen 바
             HStack(spacing: 0) {
-                // 9b 회당 금액
-                HStack(spacing: 4) {
-                    Text("1회 금액")
-                        .pretendardFont(.medium, size: 12)
-                        .foregroundColor(.DarkBlack)
-                        .lineLimit(1)
-                    Text(formattedPrice)
-                        .pretendardFont(.bold, size: 16)
-                        .foregroundColor(.DarkBlack)
-                        .lineLimit(1)
-                }
-                .fixedSize(horizontal: true, vertical: false)
+                // 9b 회당 금액 (정규수련은 모집 상태)
+                priceInfo
+                    .fixedSize(horizontal: true, vertical: false)
 
                 Spacer(minLength: 16)
 
@@ -83,6 +78,30 @@ struct PriceReservationBarView: View {
             .background(Color.NatureGreen.ignoresSafeArea(edges: .bottom))
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - 9b 회당 금액 / 모집 상태
+    @ViewBuilder
+    private var priceInfo: some View {
+        if isRegular {
+            if let label = detail.recruitStatusLabel, !label.isEmpty {
+                Text(label)
+                    .pretendardFont(.bold, size: 16)
+                    .foregroundColor(.DarkBlack)
+                    .lineLimit(1)
+            }
+        } else if let formattedPrice {
+            HStack(spacing: 4) {
+                Text("1회 금액")
+                    .pretendardFont(.medium, size: 12)
+                    .foregroundColor(.DarkBlack)
+                    .lineLimit(1)
+                Text(formattedPrice)
+                    .pretendardFont(.bold, size: 16)
+                    .foregroundColor(.DarkBlack)
+                    .lineLimit(1)
+            }
+        }
     }
 
     // MARK: - 9a 할인율 뱃지
@@ -123,7 +142,6 @@ struct PriceReservationBarView: View {
                 favoriteCount: 0,
                 isFavorite: false,
                 reviewCount: 0,
-                rating: 0,
                 recentReviews: [],
                 policy: PolicyInfo(
                     discountPrice: nil,

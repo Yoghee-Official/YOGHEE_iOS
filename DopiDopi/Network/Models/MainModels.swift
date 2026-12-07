@@ -43,7 +43,8 @@ struct MainDataDTO: Codable {
     let top10Class: [ClassDTO]?
     let top10Center: [CenterDTO]?
     let newReview: [YogaReviewDTO]
-    /// API에서는 내려오지 않음. layoutOrder에만 yogaCategory 노출 여부가 내려오고, 모듈 데이터는 하드코딩 사용.
+    /// API에서는 내려오지 않음. layoutOrder에만 yogaCategory 노출 여부가 내려오고,
+    /// 모듈 데이터는 앱에 고정한 코드 순서 + 카테고리 메타 API(이름·이미지)로 구성.
     let yogaCategory: [CategoryDTO]?
     let layoutOrder: [LayoutDTO]
 }
@@ -109,11 +110,17 @@ struct YogaReviewDTO: Codable, Equatable {
     let content: String?
     let rating: Double?
     let createdAt: String?
+    /// 공개 범위 (PUBLIC: 전체 공개 / PRIVATE: 나만 보기 / INSTRUCTOR: 지도자만 보기)
+    var visibility: String? = nil
+    /// 공개 범위 문구 (수련 기록 카드 태그)
+    var visibilityLabel: String? = nil
 }
 
 struct CategoryDTO: Codable, Hashable {
     let categoryId: String
     let name: String
+    /// 카테고리 이미지 URL (하루수련: /api/meta/categories의 imageUrl, 없으면 null)
+    var imageUrl: String? = nil
 }
 
 struct LayoutDTO: Codable {
@@ -123,15 +130,15 @@ struct LayoutDTO: Codable {
     let text: String?
 }
 
-// MARK: - Yoga Category 하드코딩 데이터 (layoutOrder에만 노출 제어, 모듈 데이터는 전부 하드코딩)
+// MARK: - Yoga Category 하드코딩 데이터 (layoutOrder에만 노출 제어)
 enum YogaCategoryHardcoded {
-    /// 취향탐색(하루수련)용 카테고리 (categoryId = API code)
-    static let oneDay: [CategoryDTO] = [
-        CategoryDTO(categoryId: "unique_yoga",      name: "이색요가"),
-        CategoryDTO(categoryId: "relax",            name: "릴렉스"),
-        CategoryDTO(categoryId: "power",            name: "파워"),
-        CategoryDTO(categoryId: "flow",             name: "플로우"),
-        CategoryDTO(categoryId: "traditional_yoga", name: "전통요가")
+    /// 취향탐색(하루수련) 카테고리 코드 노출 순서. 이름·이미지는 카테고리 메타 API에서 코드로 매핑
+    static let oneDayCodes: [String] = [
+        "unique_yoga",
+        "relax",
+        "power",
+        "flow",
+        "traditional_yoga"
     ]
     /// 위치탐색(정규수련)용 카테고리 (categoryId = API address code)
     static let regular: [CategoryDTO] = [
@@ -145,10 +152,20 @@ enum YogaCategoryHardcoded {
         CategoryDTO(categoryId: "etc",         name: "기타")
     ]
     
-    static func items(for classType: ClassType) -> [CategoryDTO] {
+    /// 하루수련은 고정 코드 순서대로 메타 API의 이름·이미지를 붙인다. 메타에 없는 코드는 제외
+    static func items(for classType: ClassType, categoryMeta: [CategoryMetaDTO]) -> [CategoryDTO] {
         switch classType {
-        case .oneDay: return oneDay
-        case .regular: return regular
+        case .oneDay:
+            let metaByCode = Dictionary(
+                categoryMeta.map { ($0.code.lowercased(), $0) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            return oneDayCodes.compactMap { code in
+                guard let meta = metaByCode[code] else { return nil }
+                return CategoryDTO(categoryId: code, name: meta.name, imageUrl: meta.imageUrl)
+            }
+        case .regular:
+            return regular
         }
     }
 }
@@ -198,12 +215,14 @@ enum HomeSection: Identifiable {
         }
     }
     
-    /// API key로 HomeSection 생성. layoutOrder에 포함된 키만 섹션으로 생성하며, yogaCategory는 데이터 없이 하드코딩으로 노출.
+    /// API key로 HomeSection 생성. layoutOrder에 포함된 키만 섹션으로 생성하며,
+    /// yogaCategory는 고정 코드 순서 + 카테고리 메타(하루수련) / 하드코딩 지역(정규수련)으로 노출.
     static func create(
         fromKey key: String,
         title: String,
         data: MainDataDTO,
-        classType: ClassType
+        classType: ClassType,
+        categoryMeta: [CategoryMetaDTO] = []
     ) -> HomeSection? {
         switch key {
         case "todayClass":
@@ -218,8 +237,10 @@ enum HomeSection: Identifiable {
             guard let items = data.interestedCenter, !items.isEmpty else { return nil }
             return .interestedCenter(title: title, items: items)
         case "yogaCategory":
-            // layoutOrder에 포함되면 노출. 모듈 데이터는 하드코딩 사용
-            return .yogaCategory(title: title, items: YogaCategoryHardcoded.items(for: classType))
+            // layoutOrder에 포함되면 노출. 매핑된 카테고리가 하나도 없으면(메타 조회 실패 등) 모듈 숨김
+            let items = YogaCategoryHardcoded.items(for: classType, categoryMeta: categoryMeta)
+            guard !items.isEmpty else { return nil }
+            return .yogaCategory(title: title, items: items)
         case "top10Class":
             guard let items = data.top10Class, !items.isEmpty else { return nil }
             return .top10Class(title: title, items: items)
