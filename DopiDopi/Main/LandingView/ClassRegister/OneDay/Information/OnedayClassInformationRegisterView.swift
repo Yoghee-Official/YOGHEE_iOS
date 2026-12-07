@@ -13,6 +13,8 @@ struct OnedayClassInformationRegisterView: View {
     
     @State private var selectedDates: Set<String> = []
     @State private var sheetContext: ScheduleSheetContext?
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
     
     private let totalSteps = 6
     private let currentStep = 3
@@ -39,7 +41,12 @@ struct OnedayClassInformationRegisterView: View {
             bottomNavigation
         }
         .background(Color.SandBeige)
-        .customNavigationBar(title: "수련 정보")
+        .customNavigationBar(
+            title: "수련 정보",
+            trailingTitle: "문의하기",
+            onTrailingTap: { showInquiryAlert = true }
+        )
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .sheet(item: $sheetContext) { context in
             ScheduleInputBottomSheet(
                 context: context,

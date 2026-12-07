@@ -21,6 +21,8 @@ struct OnboardingPage: Identifiable {
 struct OnboardingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var currentPage = 0
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
     
     // 온보딩 페이지 데이터
     private let pages = [
@@ -92,6 +94,7 @@ struct OnboardingView: View {
                     .hidden(currentPage == pages.count - 1)
             }
         }
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
     }
     
     // MARK: - 상단 네비게이션 바
@@ -107,9 +110,9 @@ struct OnboardingView: View {
             
             Spacer()
             
-            // 1b: 문의하기 버튼
+            // 1c: 문의하기 버튼
             Button {
-                // 문의하기 페이지로 이동
+                showInquiryAlert = true
             } label: {
                 Text("문의하기")
                     .font(.custom("Pretendard-Bold", size: 10))

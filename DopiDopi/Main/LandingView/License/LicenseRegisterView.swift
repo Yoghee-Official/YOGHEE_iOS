@@ -18,6 +18,8 @@ struct LicenseRegisterView: View {
     @State private var showCamera = false
     @State private var showPhotoLibrary = false
     @State private var permissionAlert: MediaPermissionAlertKind?
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
 
     private let imageAreaWidth: CGFloat = 343
     private let imageAreaHeight: CGFloat = 250
@@ -46,6 +48,7 @@ struct LicenseRegisterView: View {
             onTrailingTap: { handleInquiryTap() }
         )
         .safeAreaInset(edge: .bottom) { registerButton }
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .sheet(isPresented: $showImageSourceSheet) {
             LicenseImageSourceSheet(
                 onCamera: { didSelectCamera() },
@@ -207,7 +210,7 @@ struct LicenseRegisterView: View {
     }
 
     private func handleInquiryTap() {
-        // TODO: 문의하기 채널(웹/카카오 등) 연결 - OnedayClassImageRegisterView와 동일하게 추후 연동 필요
+        showInquiryAlert = true
     }
 
     // MARK: - 권한 체크 (OnedayClassImageRegisterView와 동일한 흐름)

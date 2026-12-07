@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftUIIntrospect
 
 struct OnedayClassExplanationRegisterView: View {
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
     @ObservedObject var container: ClassRegisterContainer
     @Environment(\.dismiss) private var dismiss
 
@@ -83,9 +85,10 @@ struct OnedayClassExplanationRegisterView: View {
         .background(Color.SandBeige)
         .customNavigationBar(
             title: navigationTitle,
-            trailingTitle: isRegularStudioFlow ? "문의하기" : nil,
-            onTrailingTap: isRegularStudioFlow ? { handleInquiryTap() } : nil
+            trailingTitle: "문의하기",
+            onTrailingTap: { handleInquiryTap() }
         )
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .onAppear {
             container.loadCodeList()
         }
@@ -336,7 +339,7 @@ struct OnedayClassExplanationRegisterView: View {
     }
     
     private func handleInquiryTap() {
-        // TODO: 문의하기 채널(웹/카카오 등) 연결
+        showInquiryAlert = true
     }
 }
 

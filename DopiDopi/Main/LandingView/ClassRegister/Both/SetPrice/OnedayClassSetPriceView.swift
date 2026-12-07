@@ -15,6 +15,8 @@ struct OnedayClassSetPriceView: View {
     @State private var showResultPopup = false
     @State private var isRegistering = false
     @State private var registerError: String?
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
 
     // 결과보기(미리보기) 모달
     @State private var previewDetail: YogaClassDetailDTO?
@@ -68,7 +70,12 @@ struct OnedayClassSetPriceView: View {
             bottomNavigation
         }
         .background(Color.SandBeige)
-        .customNavigationBar(title: "금액 정보")
+        .customNavigationBar(
+            title: "금액 정보",
+            trailingTitle: "문의하기",
+            onTrailingTap: { showInquiryAlert = true }
+        )
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .fullScreenCover(isPresented: $showResultPopup) {
             ClassRegisterResultPopupView(onDismiss: {
                 showResultPopup = false

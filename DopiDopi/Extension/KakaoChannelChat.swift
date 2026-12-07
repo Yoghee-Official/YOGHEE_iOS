@@ -7,6 +7,7 @@
 //  - 우리 서버를 거치지 않으므로 서비스 연결 오류 상황에서도 문의 경로로 쓸 수 있다
 //
 
+import SwiftUI
 import UIKit
 import KakaoSDKTalk
 
@@ -30,5 +31,48 @@ enum KakaoChannelChat {
             guard let url = TalkApi.shared.makeUrlForChatChannel(channelPublicId: channelPublicId) else { return }
             UIApplication.shared.open(url)
         }
+    }
+}
+
+// MARK: - 문의하기 → A18 얼럿 → 카카오톡 채널 채팅
+
+/// 네비게이션 바 우측 "문의하기"(1c) 공통 처리.
+/// A18 얼럿(닫기/확인)을 띄우고, 확인 시 카카오톡 채널 채팅으로 연결한다. 연결 실패 시 안내 얼럿 노출.
+/// 얼럿이 네비게이션 바까지 덮도록 `customNavigationBar` 다음에 붙인다.
+private struct KakaoChannelChatAlertModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    @State private var failureMessage: String?
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if isPresented {
+                // A18: 카카오톡 채팅 문의 연결
+                MessageBoxAlertView(
+                    message: "카카오톡 채팅 문의로 연결합니다.\n카카오톡을 열겠습니까?",
+                    confirmTitle: "확인",
+                    cancelTitle: "닫기",
+                    onConfirm: {
+                        isPresented = false
+                        KakaoChannelChat.open {
+                            failureMessage = "카카오톡을 열 수 없습니다.\n잠시 후 다시 시도해주세요."
+                        }
+                    },
+                    onDismiss: { isPresented = false }
+                )
+            } else if let failureMessage {
+                MessageBoxAlertView(
+                    message: failureMessage,
+                    onConfirm: { self.failureMessage = nil },
+                    onDismiss: { self.failureMessage = nil }
+                )
+            }
+        }
+    }
+}
+
+extension View {
+    /// 네비게이션 바 "문의하기" 탭 시 A18 얼럿 → 카카오톡 채널 채팅 연결
+    func kakaoChannelChatAlert(isPresented: Binding<Bool>) -> some View {
+        modifier(KakaoChannelChatAlertModifier(isPresented: isPresented))
     }
 }
