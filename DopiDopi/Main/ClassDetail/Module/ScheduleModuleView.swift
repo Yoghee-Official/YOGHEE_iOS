@@ -431,12 +431,13 @@ private struct TimetableCell: View {
                 .foregroundColor(.DarkBlack)
                 .lineLimit(2)
                 .truncationMode(.tail)
-            // TODO: 서버 필드 추가 후 schedule.instructorName으로 교체
-            Text("김의영 지도자")
-                .pretendardFont(.regular, size: 8)
-                .foregroundColor(.DarkBlack)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            if let instructorName = schedule.instructorName, !instructorName.isEmpty {
+                Text("\(instructorName) 지도자")
+                    .pretendardFont(.regular, size: 8)
+                    .foregroundColor(.DarkBlack)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
         }
         .padding(4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

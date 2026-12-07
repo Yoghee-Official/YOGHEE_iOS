@@ -18,7 +18,12 @@ struct YogaClassDetailDTO: Codable {
     let type: String
     let name: String
     let description: String?
-    let price: Int
+    /// [하루수련 전용] 현재 결제 금액(원). 정규수련은 생략
+    let price: Int?
+    /// [정규수련 전용] 모집 상태 (RECRUITING). 하루수련은 생략
+    let recruitStatus: String?
+    /// [정규수련 전용] 모집 상태 문구 (예: 모집중). 가격 대신 노출
+    let recruitStatusLabel: String?
     let images: [String]
     let thumbnail: String?
     /// 요가 타입 (YOGA_TYPE)
@@ -46,7 +51,9 @@ struct YogaClassDetailDTO: Codable {
         type          = try c.decode(String.self,          forKey: .type)
         name          = try c.decode(String.self,          forKey: .name)
         description   = try c.decodeIfPresent(String.self, forKey: .description)
-        price         = try c.decode(Int.self,             forKey: .price)
+        price         = try c.decodeIfPresent(Int.self,    forKey: .price)
+        recruitStatus      = try c.decodeIfPresent(String.self, forKey: .recruitStatus)
+        recruitStatusLabel = try c.decodeIfPresent(String.self, forKey: .recruitStatusLabel)
         images        = try c.decodeIfPresent([String].self,       forKey: .images)        ?? []
         thumbnail     = try c.decodeIfPresent(String.self,         forKey: .thumbnail)
         yogaTypes       = try c.decodeCategoryCodes(forKey: .yogaTypes,       in: YogaCodeHardcoded.types)
@@ -66,7 +73,8 @@ struct YogaClassDetailDTO: Codable {
     }
 
     init(classId: String, type: String, name: String, description: String?,
-         price: Int, images: [String], thumbnail: String?,
+         price: Int?, recruitStatus: String? = nil, recruitStatusLabel: String? = nil,
+         images: [String], thumbnail: String?,
          features: [FeatureInfo],
          favoriteCount: Int, isFavorite: Bool, reviewCount: Int, rating: Double? = nil,
          recentReviews: [YogaReviewDTO], policy: PolicyInfo?,
@@ -78,6 +86,8 @@ struct YogaClassDetailDTO: Codable {
         self.name           = name
         self.description    = description
         self.price          = price
+        self.recruitStatus      = recruitStatus
+        self.recruitStatusLabel = recruitStatusLabel
         self.images         = images
         self.thumbnail      = thumbnail
         self.yogaTypes       = yogaTypes
@@ -129,6 +139,8 @@ struct ScheduleInfo: Codable {
     let minCapacity: Int?
     let maxCapacity: Int?
     let content: String?
+    /// 해당 스케줄을 진행하는 강사명
+    var instructorName: String? = nil
 }
 
 struct TicketInfo: Codable {

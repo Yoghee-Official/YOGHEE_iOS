@@ -162,16 +162,28 @@ struct CategoryClassListItemView: View {
         }
     }
     
+    /// 하루수련: 할인율 + 가격 / 정규수련: 모집 상태 (MVP 정규수련은 가격 없음)
     private var rightInfoSection: some View {
         HStack(spacing: 4) {
-            if categoryClass.discount > 0 || categoryClass.clubDiscount > 0 {
-                discountView
+            if categoryType == .regular {
+                if let label = categoryClass.recruitStatusLabel, !label.isEmpty {
+                    Text(label)
+                        .pretendardFont(.bold, size: 16)
+                        .foregroundColor(.black)
+                        .padding(.horizontal, 4)
+                }
+            } else {
+                if categoryClass.discount > 0 || categoryClass.clubDiscount > 0 {
+                    discountView
+                }
+
+                if let price = categoryClass.price {
+                    Text("\(price.formatted())원")
+                        .pretendardFont(.bold, size: 16)
+                        .foregroundColor(.black)
+                        .padding(.horizontal, 4)
+                }
             }
-            
-            Text("\(categoryClass.price.formatted())원")
-                .pretendardFont(.bold, size: 16)
-                .foregroundColor(.black)
-                .padding(.horizontal, 4)
         }
     }
     

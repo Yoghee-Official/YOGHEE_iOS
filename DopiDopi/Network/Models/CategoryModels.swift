@@ -17,7 +17,12 @@ struct CategoryClassDTO: Codable, Equatable {
     /// v0.10.0 서버에서 삭제됨 (구버전 응답 호환용으로만 유지)
     let rating: Double?
     let review: Int
-    let price: Int
+    /// [하루수련 전용] 현재 가격. 정규수련은 생략
+    let price: Int?
+    /// [정규수련 전용] 모집 상태 (RECRUITING). 하루수련은 생략
+    var recruitStatus: String? = nil
+    /// [정규수련 전용] 모집 상태 문구 (예: 모집중). 가격 대신 노출
+    var recruitStatusLabel: String? = nil
     var favoriteCount: Int
     var isFavorite: Bool
     
@@ -27,7 +32,7 @@ struct CategoryClassDTO: Codable, Equatable {
     var isYogheeClub: Bool = true
     
     enum CodingKeys: String, CodingKey {
-        case classId, className, address, images, masterId, masterName, rating, review, price, favoriteCount, isFavorite
+        case classId, className, address, images, masterId, masterName, rating, review, price, recruitStatus, recruitStatusLabel, favoriteCount, isFavorite
     }
 }
 
