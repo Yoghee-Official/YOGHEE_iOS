@@ -40,14 +40,22 @@ struct LeaderClassDTO: Codable, Identifiable, Equatable {
     let price: Int?
     let originalPrice: Int?
     let discountRate: Int?
+    /// [정규수련 전용] 모집 상태 (RECRUITING). 하루수련은 null
+    let recruitStatus: String?
+    /// [정규수련 전용] 모집 상태 문구 (예: 모집중)
+    let recruitStatusLabel: String?
     let centerId: String?
     /// 정규수련 수련원명. 하루수련은 null
     let centerName: String?
     /// 정규수련 수련원 주소. 하루수련은 null
     let address: String?
+    /// 하루수련 강사명 (가장 가까운 예정 회차의 일정 강사명, 없으면 지도자 닉네임). 정규수련은 null
+    let instructorName: String?
     /// 카테고리 코드 목록 (2a 카테고리 필터용)
     let categoryCodes: [String]?
     let createdAt: String?
+    /// 하루수련 종료 여부 (예정 회차가 없고 지난 회차만 있거나 모두 취소면 true). 정규수련은 null
+    let ended: Bool?
     /// READ_ONLY(정규수련) / UPCOMING / COMPLETED / CANCELLED / NO_SESSION
     let status: String?
     let sessionCount: Int?
@@ -60,7 +68,7 @@ struct LeaderClassDTO: Codable, Identifiable, Equatable {
     var isRegular: Bool { type == "R" }
 
     /// 2c: 종료된 수련 — 하루수련만 해당 (정규수련은 항상 노출)
-    var isEnded: Bool { !isRegular && status == "COMPLETED" }
+    var isEnded: Bool { !isRegular && (ended ?? false) }
 
     /// 카테고리 필터 비교용 (서버는 대문자, 앱 코드표는 소문자라 소문자로 맞춤)
     var lowercasedCategoryCodes: Set<String> {
@@ -74,8 +82,9 @@ struct LeaderClassDTO: Codable, Identifiable, Equatable {
 
     /// 3a: 하루수련 지도자명 / 정규수련 주소(동까지)
     var subtitle: String? {
-        // TODO: 서버 필드 추가 예정 - LeaderClassListItemDto에 지도자명 필드가 추가되면 "OOO 지도자"로 교체
-        isRegular ? Self.addressUntilDong(address) : "TODO: 서버 필드 추가 예정"
+        if isRegular { return Self.addressUntilDong(address) }
+        guard let instructorName, !instructorName.isEmpty else { return nil }
+        return "\(instructorName) 지도자"
     }
 
     /// "서울 강남구 역삼동 123-4" → "서울 강남구 역삼동"
