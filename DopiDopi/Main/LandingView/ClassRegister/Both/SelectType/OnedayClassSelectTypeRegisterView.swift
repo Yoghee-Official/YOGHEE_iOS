@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct OnedayClassSelectTypeRegisterView: View {
+    /// 1c 문의하기: A18 얼럿 → 카카오톡 채널 채팅
+    @State private var showInquiryAlert = false
     @ObservedObject var container: ClassRegisterContainer
     @Environment(\.dismiss) private var dismiss
     
@@ -55,6 +57,7 @@ struct OnedayClassSelectTypeRegisterView: View {
             trailingTitle: "문의하기",
             onTrailingTap: { handleInquiryTap() }
         )
+        .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .onAppear {
             if container.state.types.isEmpty && container.state.categories.isEmpty && container.state.targets.isEmpty {
                 container.loadCodeList()
@@ -63,7 +66,7 @@ struct OnedayClassSelectTypeRegisterView: View {
     }
     
     private func handleInquiryTap() {
-        // TODO: 문의하기 채널(웹/카카오 등) 연결
+        showInquiryAlert = true
     }
     
     // MARK: - 2a: 전문 수련 유형
