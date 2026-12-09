@@ -114,6 +114,8 @@ struct YogaReviewDTO: Codable, Equatable {
     var visibility: String? = nil
     /// 공개 범위 문구 (수련 기록 카드 태그)
     var visibilityLabel: String? = nil
+    /// 수련 기록 사진 URL 목록 (최대 5장, 수련 기록 목록·수련 상세에서만 채워짐)
+    var images: [String]? = nil
 }
 
 struct CategoryDTO: Codable, Hashable {

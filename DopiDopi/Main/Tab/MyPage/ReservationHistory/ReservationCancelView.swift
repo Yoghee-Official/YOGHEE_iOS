@@ -137,16 +137,19 @@ struct ReservationCancelView: View {
                 Button {
                     dismiss()
                 } label: {
-                    cancelButtonLabel(title: "이전", isActive: false)
+                    cancelButtonLabel(title: "이전", style: .previous)
                 }
                 .buttonStyle(.plain)
 
                 Button {
                     container.handleIntent(.tapCancelRequest)
                 } label: {
-                    cancelButtonLabel(title: "취소 요청", isActive: container.state.canRequestCancel)
+                    cancelButtonLabel(
+                        title: "취소 요청",
+                        style: container.state.canRequestCancel ? .active : .disabled
+                    )
                 }
-                // 비활성 상태도 디자인상 같은 회색 버튼이라 .disabled(흐리게 처리) 대신 Container에서 탭을 무시
+                // 비활성 상태는 디자인상 흰 버튼이라 .disabled(흐리게 처리) 대신 Container에서 탭을 무시
                 .buttonStyle(.plain)
             }
         }
@@ -176,7 +179,7 @@ struct ReservationCancelView: View {
                 AgreementCheckBox(isChecked: container.state.isAgreed)
                 Text("주문 취소, 결제 서비스 이용 동의")
                     .pretendardFont(.regular, size: 10)
-                    .foregroundColor(.Info)
+                    .foregroundColor(container.state.isAgreed ? .MindOrange : .Info)
                     .tracking(-0.408)
             }
             .contentShape(Rectangle())
@@ -184,15 +187,35 @@ struct ReservationCancelView: View {
         .buttonStyle(.plain)
     }
 
-    private func cancelButtonLabel(title: String, isActive: Bool) -> some View {
-        Text(title)
+    private enum CancelButtonStyle {
+        /// 3c 이전
+        case previous
+        /// 3d 취소 요청 (사유 선택 + 동의 완료)
+        case active
+        /// 3d 취소 요청 비활성 (흰 배경 + 테두리)
+        case disabled
+    }
+
+    private func cancelButtonLabel(title: String, style: CancelButtonStyle) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8)
+        return Text(title)
             .pretendardFont(.medium, size: 12)
-            .foregroundColor(isActive ? .white : .DarkBlack)
+            .foregroundColor(style == .active ? .white : .DarkBlack)
             .tracking(-0.408)
             .frame(maxWidth: .infinity)
             .frame(height: 30.ratio())
-            .background(isActive ? Color.LandBrown : Color.Background)
-            .cornerRadius(8)
+            .background {
+                switch style {
+                case .previous: shape.fill(Color.Background)
+                case .active: shape.fill(Color.MindOrange)
+                case .disabled: shape.fill(Color.CleanWhite)
+                }
+            }
+            .overlay {
+                if style == .disabled {
+                    shape.stroke(Color.Background, lineWidth: 1)
+                }
+            }
     }
 
     // MARK: - Common
@@ -327,22 +350,22 @@ private struct CancelReasonDropdown: View {
     }
 }
 
-// MARK: - 3b: 동의 체크박스 (16 x 16, 체크 안됨: 흰 배경 + Info 테두리)
+// MARK: - 3b: 동의 체크박스 (16 x 16, 흰 배경 / 체크 안됨: Info 테두리, 체크: MindOrange 테두리 + 원)
 private struct AgreementCheckBox: View {
     let isChecked: Bool
 
     var body: some View {
         RoundedRectangle(cornerRadius: 4)
-            .fill(isChecked ? Color.LandBrown : Color.CleanWhite)
+            .fill(Color.CleanWhite)
             .overlay(
                 RoundedRectangle(cornerRadius: 4)
-                    .stroke(isChecked ? Color.LandBrown : Color.Info, lineWidth: 0.5)
+                    .stroke(isChecked ? Color.MindOrange : Color.Info, lineWidth: 0.5)
             )
             .overlay {
                 if isChecked {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(.white)
+                    Circle()
+                        .fill(Color.MindOrange)
+                        .frame(width: 10, height: 10)
                 }
             }
             .frame(width: 16, height: 16)
