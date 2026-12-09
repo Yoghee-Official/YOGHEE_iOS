@@ -7,17 +7,14 @@ import SwiftUI
 
 struct ReviewListView: View {
     let classId: String
-    let initialRating: Double?
 
     @StateObject private var container: ReviewListContainer
     @ObservedObject private var authManager = AuthManager.shared
     @Environment(\.dismiss) private var dismiss
 
-    /// - initialRating: 수업 상세의 rating (v0.10.0부터 서버가 내려주지 않으면 숨김)
     /// - initialReviewCount: 첫 응답 전까지 보여줄 총 수련 기록 수 (수업 상세의 reviewCount)
-    init(classId: String, initialRating: Double?, initialReviewCount: Int) {
+    init(classId: String, initialReviewCount: Int) {
         self.classId = classId
-        self.initialRating = initialRating
         _container = StateObject(wrappedValue: ReviewListContainer(classId: classId, initialTotalCount: initialReviewCount))
     }
 
@@ -26,7 +23,7 @@ struct ReviewListView: View {
             navigationBar
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
-                    ratingHeader
+                    countHeader
                     dividerLine
                     visibilityChips
                     reviewList
@@ -82,10 +79,10 @@ struct ReviewListView: View {
         .frame(height: 60)
     }
 
-    // MARK: - 2a~2c 별점 + 총 수련 기록 수 + 일러스트
+    // MARK: - 2a~2c 총 수련 기록 수 + 일러스트
 
-    private var ratingHeader: some View {
-        ZStack {
+    private var countHeader: some View {
+        ZStack(alignment: .top) {
             HStack(alignment: .top, spacing: 0) {
                 Image("StarDrawingIcon")
                     .resizable()
@@ -102,20 +99,19 @@ struct ReviewListView: View {
             }
 
             VStack(spacing: 8) {
-                // v0.10.0부터 서버가 별점을 내려주지 않으면 표시 안 함
-                if let initialRating {
-                    Text(String(format: "%.1f", initialRating))
-                        .pretendardFont(.bold, size: 36)
-                        .foregroundColor(.DarkBlack)
-                }
-
-                Text("총 수련 기록 수 \(totalCountFormatted)")
+                Text("총 수련 기록 수")
                     .pretendardFont(.medium, size: 12)
                     .foregroundColor(.Info)
+                    .tracking(-0.408)
+
+                Text("\(totalCountFormatted)건")
+                    .pretendardFont(.bold, size: 20)
+                    .foregroundColor(.DarkBlack)
             }
+            .padding(.top, 47)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 160)
+        .frame(height: 145.ratio(), alignment: .top)
     }
 
     /// 최대 99,999까지 노출, 초과 시 99,999+
@@ -131,8 +127,8 @@ struct ReviewListView: View {
 
     private var dividerLine: some View {
         Rectangle()
-            .fill(Color.Background)
-            .frame(height: 1)
+            .fill(Color.Info)
+            .frame(height: 0.5)
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
     }
@@ -229,7 +225,7 @@ struct ReviewListView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 20)
                 .padding(.bottom, 40)
             }
         }
@@ -241,12 +237,21 @@ struct ReviewListView: View {
 private struct ReviewListItemView: View {
     let review: YogaReviewDTO
 
+    @State private var currentPage = 0
+
+    /// 사진 목록 (images 우선, 없으면 thumbnail 한 장)
+    private var imageUrls: [String] {
+        let images = (review.images ?? []).filter { !$0.isEmpty }
+        if !images.isEmpty { return images }
+        if let thumbnail = review.thumbnail, !thumbnail.isEmpty { return [thumbnail] }
+        return []
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // 이미지가 있을 경우 상단에 표시
-            // TODO: thumbnail이 현재 String으로 내려오고 있으나, 서버 수정 후 [String]으로 변경 예정
-            if let urlStr = review.thumbnail, !urlStr.isEmpty {
-                reviewImage(urlStr)
+            // 사진이 있을 경우 상단에 표시 (여러 장이면 좌우로 넘김)
+            if !imageUrls.isEmpty {
+                reviewImages
             }
 
             // 프로필 → 공개 범위 → 기록 내용 → 날짜
@@ -278,7 +283,26 @@ private struct ReviewListItemView: View {
         )
     }
 
-    // MARK: - Review Image
+    // MARK: - Review Images
+
+    private var reviewImages: some View {
+        TabView(selection: $currentPage) {
+            ForEach(Array(imageUrls.enumerated()), id: \.offset) { index, urlStr in
+                reviewImage(urlStr)
+                    .tag(index)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .frame(maxWidth: .infinity)
+        .frame(height: 233)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .overlay(alignment: .bottom) {
+            if imageUrls.count > 1 {
+                pageIndicator
+                    .padding(.bottom, 8)
+            }
+        }
+    }
 
     private func reviewImage(_ urlStr: String) -> some View {
         Group {
@@ -298,7 +322,17 @@ private struct ReviewListItemView: View {
         .frame(maxWidth: .infinity)
         .frame(height: 233)
         .clipped()
-        .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+
+    /// 사진 페이지 표시 (현재 장: MindOrange, 나머지: #D9D9D9)
+    private var pageIndicator: some View {
+        HStack(spacing: 4) {
+            ForEach(imageUrls.indices, id: \.self) { index in
+                Circle()
+                    .fill(currentPage == index ? Color.MindOrange : Color(hex: "D9D9D9"))
+                    .frame(width: 4, height: 4)
+            }
+        }
     }
 
     // MARK: - Profile Row
@@ -335,6 +369,7 @@ private struct ReviewListItemView: View {
         }
         .frame(width: 33, height: 33)
         .clipShape(Circle())
+        .shadow(color: .black.opacity(0.07), radius: 5)
     }
 
     // MARK: - 공개 범위 태그 (전체 공개 / 나만 보기 / 지도자만 보기)

@@ -85,7 +85,6 @@ struct ClassDetailView: View {
                                     .navigationDestination(isPresented: $showReviewList) {
                                         ReviewListView(
                                             classId: detail.classId,
-                                            initialRating: detail.rating,
                                             initialReviewCount: detail.reviewCount
                                         )
                                     }
