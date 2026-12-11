@@ -73,17 +73,6 @@ extension Error {
     }
 }
 
-/// JSON 객체가 아닌 단일 값을 요청 바디로 그대로 전송 (서버 @RequestBody String 대응)
-private struct RawBodyEncoding: ParameterEncoding {
-    let body: String
-
-    func encode(_ urlRequest: URLRequestConvertible, with parameters: Parameters?) throws -> URLRequest {
-        var request = try urlRequest.asURLRequest()
-        request.httpBody = Data(body.utf8)
-        return request
-    }
-}
-
 /// 서버 에러 응답 바디 (예: {"code":400,"status":"fail","errorCode":"INVALID_REQUEST","errorMessage":"..."})
 /// 일부 API(클래스 상세·피드·카테고리 404 등)는 errorMessage 대신 message 키로 내려준다.
 private struct APIErrorBody: Codable {
@@ -132,7 +121,7 @@ class APIService {
         case centerList
         case centerDetail(centerId: String)
         case classMapSearch(query: ClassMapSearchQuery)
-        case classFavorite(classId: String)
+        case classFavorite
         case favoriteClasses
         case metaCategories
         case imagePresign
@@ -200,8 +189,8 @@ class APIService {
                 case .oneDay:  return "/api/center/search/one-day"
                 case .regular: return "/api/center/search/regular"
                 }
-            case .classFavorite(let classId):
-                return "/api/class/favorite?classId=\(classId)"
+            case .classFavorite:
+                return "/api/class/favorite"
             case .favoriteClasses:
                 return "/api/my/favorite"
             case .metaCategories:
@@ -403,16 +392,14 @@ class APIService {
         return response.data
     }
 
-    /// 수련 찜/찜 해제 토글 (POST /api/class/favorite?classId=)
-    /// 요청 바디(Class ID 문자열)가 필수 — 바디 없이 보내면 400 INVALID_REQUEST
+    /// 수련 찜/찜 해제 토글 (POST /api/class/favorite)
+    /// 요청 바디는 JSON `{"classId": "..."}`. 이미 찜한 클래스면 찜 취소, 없는 클래스면 404 CLASS_NOT_FOUND
     func toggleClassFavorite(classId: String) async throws {
         guard let token = await getAccessToken() else { throw APIError.unauthorized }
-        let headers: HTTPHeaders = ["Authorization": "Bearer \(token)", "Content-Type": "application/json"]
-        let endpoint = Endpoint.classFavorite(classId: classId)
-        let _: APIEmptyResponse = try await request(
-            method: .post,
-            endPoint: endpoint.path,
-            encoding: RawBodyEncoding(body: classId),
+        let headers: HTTPHeaders = ["Authorization": "Bearer \(token)"]
+        let _: APIEmptyResponse = try await post(
+            endPoint: Endpoint.classFavorite.path,
+            parameters: ["classId": classId],
             headers: headers
         )
     }
