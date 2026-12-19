@@ -66,7 +66,6 @@
 		522CE5E22F12A6BF0063FDF5 /* ExploreTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5952F12A6BF0063FDF5 /* ExploreTabContainer.swift */; };
 		522CE5E32F12A6BF0063FDF5 /* ExploreTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5962F12A6BF0063FDF5 /* ExploreTabView.swift */; };
 		522CE5E42F12A6BF0063FDF5 /* CategoryClassListItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5982F12A6BF0063FDF5 /* CategoryClassListItemView.swift */; };
-		522CE5E52F12A6BF0063FDF5 /* YogheeClubDiscountBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5992F12A6BF0063FDF5 /* YogheeClubDiscountBanner.swift */; };
 		522CE5E62F12A6BF0063FDF5 /* CategoryMainContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59B2F12A6BF0063FDF5 /* CategoryMainContainer.swift */; };
 		522CE5E72F12A6BF0063FDF5 /* CategoryMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59C2F12A6BF0063FDF5 /* CategoryMainView.swift */; };
 		522CE5E82F12A6BF0063FDF5 /* CategoryItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59E2F12A6BF0063FDF5 /* CategoryItemView.swift */; };
@@ -239,7 +238,6 @@
 		522CE5952F12A6BF0063FDF5 /* ExploreTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreTabContainer.swift; sourceTree = "<group>"; };
 		522CE5962F12A6BF0063FDF5 /* ExploreTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreTabView.swift; sourceTree = "<group>"; };
 		522CE5982F12A6BF0063FDF5 /* CategoryClassListItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryClassListItemView.swift; sourceTree = "<group>"; };
-		522CE5992F12A6BF0063FDF5 /* YogheeClubDiscountBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogheeClubDiscountBanner.swift; sourceTree = "<group>"; };
 		522CE59B2F12A6BF0063FDF5 /* CategoryMainContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMainContainer.swift; sourceTree = "<group>"; };
 		522CE59C2F12A6BF0063FDF5 /* CategoryMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMainView.swift; sourceTree = "<group>"; };
 		522CE59E2F12A6BF0063FDF5 /* CategoryItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryItemView.swift; sourceTree = "<group>"; };
@@ -553,7 +551,6 @@
 			isa = PBXGroup;
 			children = (
 				522CE5982F12A6BF0063FDF5 /* CategoryClassListItemView.swift */,
-				522CE5992F12A6BF0063FDF5 /* YogheeClubDiscountBanner.swift */,
 			);
 			path = Module;
 			sourceTree = "<group>";
@@ -1182,7 +1179,6 @@
 				52295B322F4A0B5E00E615E1 /* Extension+UINavigationController.swift in Sources */,
 				522CE5E32F12A6BF0063FDF5 /* ExploreTabView.swift in Sources */,
 				522CE5E42F12A6BF0063FDF5 /* CategoryClassListItemView.swift in Sources */,
-				522CE5E52F12A6BF0063FDF5 /* YogheeClubDiscountBanner.swift in Sources */,
 				522CE5E62F12A6BF0063FDF5 /* CategoryMainContainer.swift in Sources */,
 				522CE5E72F12A6BF0063FDF5 /* CategoryMainView.swift in Sources */,
 				52D6F3DD2FA79A0D00EC9BE8 /* ClassDetailModels.swift in Sources */,

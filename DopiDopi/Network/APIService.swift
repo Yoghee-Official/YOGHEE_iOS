@@ -360,10 +360,17 @@ class APIService {
     }
     
     /// 카테고리별 클래스 조회 (하루수련 - /api/class/category)
+    /// - 토큰이 있으면 isFavorite(찜 여부)이 채워지므로 선택적으로 Authorization 헤더 포함
     func getCategoryClasses(categoryCode: String, sort: String? = nil) async throws -> [CategoryClassDTO] {
         let endpoint = Endpoint.categoryClasses(categoryCode: categoryCode, sort: sort)
-        let response: CategoryClassResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters)
+        let response: CategoryClassResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters, headers: await optionalAuthHeaders())
         return response.data
+    }
+
+    /// 비로그인도 조회 가능한 API용: 토큰이 있으면 Authorization 헤더, 없으면 nil
+    private func optionalAuthHeaders() async -> HTTPHeaders? {
+        guard let token = await getAccessToken() else { return nil }
+        return ["Authorization": "Bearer \(token)"]
     }
 
     /// 지도 수련 검색 (하루수련: /api/center/search/one-day, 정규수련: /api/center/search/regular)
@@ -405,9 +412,10 @@ class APIService {
     }
 
     /// 지역별 클래스 조회 (정규수련 - /api/class/address)
+    /// - 토큰이 있으면 isFavorite(찜 여부)이 채워지므로 선택적으로 Authorization 헤더 포함
     func getAddressClasses(regionCode: String, sort: String? = nil) async throws -> [CategoryClassDTO] {
         let endpoint = Endpoint.addressClasses(regionCode: regionCode, sort: sort)
-        let response: CategoryClassResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters)
+        let response: CategoryClassResponse = try await get(endPoint: endpoint.path, parameters: endpoint.parameters, headers: await optionalAuthHeaders())
         return response.data
     }
     
