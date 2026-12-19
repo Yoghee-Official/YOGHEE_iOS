@@ -15,6 +15,8 @@ struct ClassDetailView: View {
     @State private var showReviewList = false
     /// CD_MO_1_popup 이미지 전체 팝업
     @State private var showImagePopup = false
+    /// MP_MO_1 수련 장소 지도
+    @State private var showLocationMap = false
     /// 2a/2b 대표 이미지 현재 페이지 · 스와이프 중 이동량
     @State private var imageIndex = 0
     @State private var imageDragOffset: CGFloat = 0
@@ -91,7 +93,9 @@ struct ClassDetailView: View {
                                         }
                                     )
 
-                                    LocationModuleView(detail: detail)
+                                    LocationModuleView(detail: detail) {
+                                        showLocationMap = true
+                                    }
 
                                     ReviewModuleView(
                                         detail: detail,
@@ -184,6 +188,12 @@ struct ClassDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $showImagePopup) {
             ClassImagePopupView(imageUrls: container.state.detail?.images ?? [], startIndex: imageIndex)
+        }
+        .fullScreenCover(isPresented: $showLocationMap) {
+            if let center = container.state.detail?.center,
+               let lat = center.latitude, let lng = center.longitude {
+                ClassLocationMapView(latitude: lat, longitude: lng, placeName: center.name)
+            }
         }
         .task {
             container.handleIntent(.load(classId: classId))

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */; };
 		750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */; };
 		EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1514FFA343AE430D852F721A /* ClassImagePopupView.swift */; };
 		A1C3E5F7092B4D6F8A1C3E51 /* CategoryMetaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */; };
@@ -178,6 +179,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassLocationMapView.swift; sourceTree = "<group>"; };
 		53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIService+MVP.swift"; sourceTree = "<group>"; };
 		1514FFA343AE430D852F721A /* ClassImagePopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassImagePopupView.swift; sourceTree = "<group>"; };
 		B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMetaModels.swift; sourceTree = "<group>"; };
@@ -822,6 +824,7 @@
 		52D6F3DA2FA796A700EC9BE8 /* ClassDetail */ = {
 			isa = PBXGroup;
 			children = (
+				03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */,
 				1514FFA343AE430D852F721A /* ClassImagePopupView.swift */,
 				52D6F3E32FA96BB500EC9BE8 /* Module */,
 				52D6F3DF2FA79B5D00EC9BE8 /* ClassDetailContainer.swift */,
@@ -1116,6 +1119,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */,
 				750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */,
 				EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */,
 				5B5D5FDE0F4F4967935BCE14 /* OpenedClassModels.swift in Sources */,
