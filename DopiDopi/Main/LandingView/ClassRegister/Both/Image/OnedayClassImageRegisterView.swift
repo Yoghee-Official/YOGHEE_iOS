@@ -19,6 +19,8 @@ struct OnedayClassImageRegisterView: View {
     @State private var showCamera = false
     @State private var showPhotoLibrary = false
     @State private var permissionAlert: MediaPermissionAlertKind?
+    /// 드래그 중인 이미지 id (CRC_MO_3 / COC_MO_5 드래그로 순서 변경)
+    @State private var draggingImageId: String?
     
     private var isRegularStudioFlow: Bool {
         container.state.selectedClassTypeId == "regular"
@@ -50,6 +52,11 @@ struct OnedayClassImageRegisterView: View {
                     .padding(.bottom, 100)
             }
             .background(Color.SandBeige)
+            // 셀 밖에 놓아도 드래그 상태 해제
+            .onDrop(of: [.text], isTargeted: nil) { _ in
+                draggingImageId = nil
+                return true
+            }
             
             bottomNavigation
         }
@@ -124,12 +131,27 @@ struct OnedayClassImageRegisterView: View {
             GridItem(.fixed(cellSide), spacing: spacing)
         ]
         return LazyVGrid(columns: columns, spacing: spacing) {
-            ForEach(container.state.classImages) { item in
+            ForEach(Array(container.state.classImages.enumerated()), id: \.element.id) { index, item in
                 RegisteredImageCell(
                     item: item,
+                    isCover: index == 0,
                     onDelete: { container.handleIntent(.removeClassImage(item.id)) }
                 )
                 .frame(width: cellSide, height: cellSide)
+                .opacity(draggingImageId == item.id ? 0.5 : 1)
+                // 길게 눌러 끌면 다른 셀 위로 지나갈 때마다 자리가 바뀜 (첫 번째 = 대표 이미지)
+                .onDrag {
+                    draggingImageId = item.id
+                    return NSItemProvider(object: item.id as NSString)
+                }
+                .onDrop(
+                    of: [.text],
+                    delegate: ImageReorderDropDelegate(
+                        targetId: item.id,
+                        draggingId: $draggingImageId,
+                        onMove: moveImage
+                    )
+                )
             }
             if container.state.classImages.count < maxImages {
                 Button(action: { showImageSourceSheet = true }) {
@@ -141,10 +163,16 @@ struct OnedayClassImageRegisterView: View {
         }
     }
     
-    private func reorderImages(from source: IndexSet, to destination: Int) {
+    /// 드래그 중인 이미지를 target 위치로 이동
+    private func moveImage(_ draggingId: String, to targetId: String) {
         var ids = container.state.classImages.map(\.id)
-        ids.move(fromOffsets: source, toOffset: destination)
-        container.handleIntent(.reorderClassImages(ids))
+        guard draggingId != targetId,
+              let from = ids.firstIndex(of: draggingId),
+              let to = ids.firstIndex(of: targetId) else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            ids.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+            container.handleIntent(.reorderClassImages(ids))
+        }
     }
     
     private func addImageData(_ data: Data) {
@@ -265,6 +293,8 @@ struct OnedayClassImageRegisterView: View {
 // MARK: - 등록된 이미지 셀 (로딩 시 placeholder, 완료 시 이미지 + 삭제)
 private struct RegisteredImageCell: View {
     let item: ClassRegisterImageItem
+    /// 첫 번째 이미지 = 대표 이미지 ("Cover photo" 라벨)
+    var isCover: Bool = false
     let onDelete: () -> Void
     
     var body: some View {
@@ -291,7 +321,40 @@ private struct RegisteredImageCell: View {
             }
             .padding(6.ratio())
         }
+        .overlay(alignment: .topLeading) {
+            if isCover && !item.isLoading {
+                Text("Cover photo")
+                    .pretendardFont(.medium, size: 10)
+                    .foregroundColor(.DarkBlack)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(red: 0.95, green: 0.95, blue: 0.95))
+                    .cornerRadius(4)
+                    .padding(8)
+            }
+        }
         .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+// MARK: - 드래그로 이미지 순서 변경
+private struct ImageReorderDropDelegate: DropDelegate {
+    let targetId: String
+    @Binding var draggingId: String?
+    let onMove: (String, String) -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let draggingId, draggingId != targetId else { return }
+        onMove(draggingId, targetId)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggingId = nil
+        return true
     }
 }
 
