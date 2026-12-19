@@ -117,6 +117,8 @@ struct MyPageTabView: View {
                     InquiryView()
                 case .memberLookup:
                     MemberLookupView()
+                case .performance:
+                    LeaderPerformanceView()
                 case .leaderIntroduction:
                     LeaderIntroductionView(
                         introduction: container.state.myPageData?.leaderProfile?.introduction,

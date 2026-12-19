@@ -67,6 +67,29 @@ extension APIService {
     }
 }
 
+// MARK: - 성과보기 (PM_MO_1)
+
+extension APIService {
+    /// 지도자 성과보기: 누적 매출, 하루·정규수련별 매출, 수련별 누적 매출
+    func getLeaderPerformance() async throws -> LeaderPerformanceDTO {
+        let response: NotificationAPIResponse<LeaderPerformanceDTO> = try await get(endPoint: "/api/leader/performance", parameters: nil, headers: try await requiredAuthHeaders())
+        return response.data
+    }
+
+    /// 수련별 성과 영수증 (year·month 생략 시 이번 달)
+    func getLeaderClassReceipt(classId: String, year: Int? = nil, month: Int? = nil) async throws -> LeaderClassReceiptDTO {
+        var parameters: Parameters = [:]
+        if let year { parameters["year"] = year }
+        if let month { parameters["month"] = month }
+        let response: NotificationAPIResponse<LeaderClassReceiptDTO> = try await get(
+            endPoint: "/api/leader/performance/classes/\(classId)",
+            parameters: parameters.isEmpty ? nil : parameters,
+            headers: try await requiredAuthHeaders()
+        )
+        return response.data
+    }
+}
+
 // MARK: - 상담 예약 (CD_MO_2_popup)
 
 extension APIService {

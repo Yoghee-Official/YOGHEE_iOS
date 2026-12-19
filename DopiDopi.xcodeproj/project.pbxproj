@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */; };
+		C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */; };
 		4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */; };
 		01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */; };
 		0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */; };
@@ -182,6 +184,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Performance/LeaderPerformanceView.swift"; sourceTree = "<group>"; };
+		A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPerformanceModels.swift; sourceTree = "<group>"; };
 		4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LeaderIntroduction/LeaderIntroductionView.swift"; sourceTree = "<group>"; };
 		D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestContainer.swift"; sourceTree = "<group>"; };
 		FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestView.swift"; sourceTree = "<group>"; };
@@ -638,6 +642,7 @@
 		522CE5C12F12A6BF0063FDF5 /* MyPage */ = {
 			isa = PBXGroup;
 			children = (
+				916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */,
 				4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */,
 				EA97ECB2D73C49FE8CCA49B3 /* OpenedClass */,
 				556E656D6D864CA7AB114198 /* SavedClass */,
@@ -681,6 +686,7 @@
 		522CE5CC2F12A6BF0063FDF5 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */,
 				1B8CBA31B30042C6BDEF0079 /* OpenedClassModels.swift */,
 				B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */,
 				0228069774E74C74A434E8C8 /* FavoriteClassModels.swift */,
@@ -1128,6 +1134,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */,
+				C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */,
 				4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */,
 				01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */,
 				0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */,

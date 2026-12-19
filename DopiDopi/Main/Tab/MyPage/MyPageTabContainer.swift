@@ -43,6 +43,8 @@ enum MyPageNavigationDestination: Hashable {
     case memberLookup
     /// TP_MO_1 지도자 프로필 등록 (프로필 소개)
     case leaderIntroduction
+    /// PM_MO_1 성과보기 (지도자 세부 항목 "성과관리")
+    case performance
 }
 
 // MARK: - Intent
@@ -187,6 +189,9 @@ class MyPageTabContainer: ObservableObject {
                 state.navigationDestination = .licenseRegister
             case "요가원 등록 및 관리":
                 state.navigationDestination = .centerManage
+            case "성과관리":
+                guard state.currentRole == .instructor else { break }
+                state.navigationDestination = .performance
             case "이용약관":
                 state.navigationDestination = .terms
             case "FAQ":
