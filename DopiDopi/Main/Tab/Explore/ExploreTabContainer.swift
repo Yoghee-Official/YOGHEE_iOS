@@ -33,6 +33,9 @@ enum ExploreTabIntent {
     /// 4a 찜 버튼
     case toggleFavorite(classId: String)
     case dismissToast
+    case dismissLogin
+    /// 로그인 완료 → 창을 닫고 내 찜 여부가 반영된 결과로 다시 조회
+    case loginCompleted
 }
 
 // MARK: - Camera Command
@@ -72,6 +75,8 @@ struct ExploreTabState: Equatable {
     var toastMessage: String?
     var isLoading: Bool = false
     var errorMessage: String?
+    /// 비로그인 상태에서 찜을 누르면 로그인 화면 노출
+    var showLoginSheet: Bool = false
 
     /// 3b 동일 위치 수련을 묶은 핀 목록 — 응답 순서(최근 등록순) 유지
     var pinGroups: [ExploreMapPinGroup] {
@@ -157,6 +162,13 @@ class ExploreTabContainer: ObservableObject {
 
         case .dismissToast:
             state.toastMessage = nil
+
+        case .dismissLogin:
+            state.showLoginSheet = false
+
+        case .loginCompleted:
+            state.showLoginSheet = false
+            search(showsEmptyToast: false, keepsSelection: true)
         }
     }
 
@@ -170,7 +182,7 @@ class ExploreTabContainer: ObservableObject {
 
     // MARK: - 검색
 
-    private func search(movesCameraToFirstResult: Bool = false, showsEmptyToast: Bool = true) {
+    private func search(movesCameraToFirstResult: Bool = false, showsEmptyToast: Bool = true, keepsSelection: Bool = false) {
         guard let bbox = state.currentBbox else { return }
 
         let query = ClassMapSearchQuery(
@@ -193,7 +205,7 @@ class ExploreTabContainer: ObservableObject {
                 guard !Task.isCancelled else { return }
                 self.state.classes = classes
                 self.state.resultClassType = query.type
-                self.selectPin(id: nil)                 // 새 검색 시 핀 선택 초기화
+                if !keepsSelection { self.selectPin(id: nil) }   // 새 검색 시 핀 선택 초기화
                 self.state.isLoading = false
 
                 if classes.isEmpty {
@@ -262,6 +274,10 @@ class ExploreTabContainer: ObservableObject {
     // MARK: - 찜
 
     private func toggleFavorite(classId: String) {
+        guard AuthManager.shared.isAuthenticated else {
+            state.showLoginSheet = true
+            return
+        }
         updateFavorite(classId: classId) { !($0 ?? false) }
 
         Task {
