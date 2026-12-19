@@ -51,6 +51,20 @@ extension APIService {
     }
 }
 
+// MARK: - 상담 예약 (CD_MO_2_popup)
+
+extension APIService {
+    /// 정규수련 상담 예약 (POST /api/consultations)
+    /// - 처음엔 classId만 보내고, 400 CONSULTATION_PHONE_REQUIRED / CONSULTATION_CONSENT_REQUIRED면
+    ///   전화번호 + privacyConsent=true로 다시 호출 (phoneNo를 보내면 회원정보 전화번호도 바뀜)
+    func requestConsultation(classId: String, phoneNo: String?, privacyConsent: Bool?) async throws {
+        var parameters: Parameters = ["classId": classId]
+        if let phoneNo { parameters["phoneNo"] = phoneNo }
+        if let privacyConsent { parameters["privacyConsent"] = privacyConsent }
+        let _: APIEmptyResponse = try await post(endPoint: "/api/consultations", parameters: parameters, headers: try await requiredAuthHeaders())
+    }
+}
+
 // MARK: - Helpers
 
 extension Encodable {

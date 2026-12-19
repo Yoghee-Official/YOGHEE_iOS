@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */; };
+		0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */; };
 		FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */; };
 		750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */; };
 		EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1514FFA343AE430D852F721A /* ClassImagePopupView.swift */; };
@@ -179,6 +181,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestContainer.swift"; sourceTree = "<group>"; };
+		FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestView.swift"; sourceTree = "<group>"; };
 		03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassLocationMapView.swift; sourceTree = "<group>"; };
 		53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIService+MVP.swift"; sourceTree = "<group>"; };
 		1514FFA343AE430D852F721A /* ClassImagePopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassImagePopupView.swift; sourceTree = "<group>"; };
@@ -824,6 +828,8 @@
 		52D6F3DA2FA796A700EC9BE8 /* ClassDetail */ = {
 			isa = PBXGroup;
 			children = (
+				D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */,
+				FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */,
 				03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */,
 				1514FFA343AE430D852F721A /* ClassImagePopupView.swift */,
 				52D6F3E32FA96BB500EC9BE8 /* Module */,
@@ -1119,6 +1125,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */,
+				0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */,
 				FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */,
 				750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */,
 				EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */,

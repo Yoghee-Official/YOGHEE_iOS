@@ -9,6 +9,9 @@ struct ClassDetailView: View {
     let classId: String
 
     @StateObject private var container = ClassDetailContainer()
+    /// 정규수련 상담 예약 (Alert_16 → CD_MO_2_popup → Alert_17)
+    @StateObject private var consultation = ConsultationRequestContainer()
+    @ObservedObject private var authManager = AuthManager.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var scrollOffsetY: CGFloat = 0
@@ -180,12 +183,34 @@ struct ClassDetailView: View {
                         },
                         onReservation: {
                             print("예약하기 탭 - classId: \(detail.classId)")
+                        },
+                        onConsultation: {
+                            consultation.handleIntent(.start(classId: detail.classId))
                         }
                     )
                 }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .overlay { consultationOverlay }
+        .alert(
+            consultation.state.errorMessage ?? "",
+            isPresented: Binding(
+                get: { consultation.state.errorMessage != nil },
+                set: { if !$0 { consultation.handleIntent(.dismissError) } }
+            )
+        ) {
+            Button("확인", role: .cancel) {}
+        }
+        .sheet(isPresented: Binding(
+            get: { consultation.state.showLogin },
+            set: { consultation.setShowLogin($0) }
+        )) {
+            LoginView()
+        }
+        .onChange(of: authManager.isAuthenticated) { _, isAuthenticated in
+            if isAuthenticated { consultation.setShowLogin(false) }
+        }
         .fullScreenCover(isPresented: $showImagePopup) {
             ClassImagePopupView(imageUrls: container.state.detail?.images ?? [], startIndex: imageIndex)
         }
@@ -197,6 +222,37 @@ struct ClassDetailView: View {
         }
         .task {
             container.handleIntent(.load(classId: classId))
+        }
+    }
+
+    // MARK: - 상담 예약 팝업
+    @ViewBuilder
+    private var consultationOverlay: some View {
+        switch consultation.state.step {
+        case .idle:
+            EmptyView()
+        case .confirm:
+            // Alert_16: 닫기 → 직전 화면 유지 / 확인 → 상담 예약 요청
+            MessageBoxAlertView(
+                message: "상담 예약 하시겠습니까?",
+                cancelTitle: "닫기",
+                confirmColor: .MindOrange,
+                onConfirm: { consultation.handleIntent(.confirmRequest) },
+                onDismiss: { consultation.handleIntent(.dismiss) }
+            )
+        case .phoneForm:
+            ConsultationRequestView(
+                center: container.state.detail?.center,
+                container: consultation
+            )
+        case .completed:
+            // Alert_17: 확인 → 닫힘 (예약·전화번호 저장은 서버에서 이미 완료)
+            MessageBoxAlertView(
+                message: "상담 예약이 완료되었습니다.",
+                confirmColor: .MindOrange,
+                onConfirm: { consultation.handleIntent(.dismiss) },
+                onDismiss: { consultation.handleIntent(.dismiss) }
+            )
         }
     }
 

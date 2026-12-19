@@ -10,6 +10,8 @@ struct PriceReservationBarView: View {
     let detail: YogaClassDetailDTO
     let onInquiry: () -> Void
     let onReservation: () -> Void
+    /// 정규수련(CD_MO_2) 하단 "상담하기" → Alert_16
+    var onConsultation: () -> Void = {}
 
     /// MVP 정규수련은 가격 없이 모집 상태만 노출
     private var isRegular: Bool { detail.type == "R" }
@@ -45,6 +47,17 @@ struct PriceReservationBarView: View {
 
                 Spacer(minLength: 16)
 
+                if isRegular {
+                    // CD_MO_2: 정규수련은 결제 없이 "상담하기"만 노출
+                    Button(action: onConsultation) {
+                        Text("상담하기")
+                            .pretendardFont(.bold, size: 16)
+                            .foregroundColor(.DarkBlack)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .buttonStyle(.plain)
+                } else {
                 // 9c 문의하기 | divider | 9d 예약하기
                 HStack(spacing: 28) {
                     Button(action: onInquiry) {
@@ -70,6 +83,7 @@ struct PriceReservationBarView: View {
                     .buttonStyle(.plain)
                 }
                 .fixedSize(horizontal: true, vertical: false)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 25)
