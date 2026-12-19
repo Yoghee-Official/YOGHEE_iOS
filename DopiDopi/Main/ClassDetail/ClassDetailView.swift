@@ -19,6 +19,8 @@ struct ClassDetailView: View {
     @State private var imageIndex = 0
     @State private var imageDragOffset: CGFloat = 0
 
+    /// 3b 리뷰수 탭 시 스크롤할 리뷰 모듈 앵커
+    private let reviewAnchorID = "classDetailReviewModule"
 
     var body: some View {
         // ignoresSafeArea 없이 읽어야 geo.safeAreaInsets.top이 실제 값을 반환함
@@ -46,6 +48,7 @@ struct ClassDetailView: View {
                         .ignoresSafeArea(edges: .top)
 
                     // 2. 스크롤 컨텐츠 (디테일 시트)
+                    ScrollViewReader { proxy in
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 0) {
                             // 2a 대표 이미지 영역: 클릭 시 이미지 전체 팝업(CD_MO_1_popup)
@@ -67,7 +70,9 @@ struct ClassDetailView: View {
                                     ClassInfoModuleView(
                                         detail: detail,
                                         onReviewTap: {
-                                            // TODO: 리뷰 모듈 추가 시 앵커링 이동 연결
+                                            withAnimation(.easeInOut(duration: 0.3)) {
+                                                proxy.scrollTo(reviewAnchorID, anchor: .top)
+                                            }
                                         },
                                         onFeatureTap: { _ in
                                             // 디스크립션상 반응 없음
@@ -97,6 +102,13 @@ struct ClassDetailView: View {
                                             print("리뷰 아이템 탭 - reviewId: \(reviewId)")
                                         }
                                     )
+                                    // 리뷰 앵커: 고정 헤더(60pt)에 가리지 않도록 모듈 상단보다 위에 둠
+                                    .background(alignment: .top) {
+                                        Color.clear
+                                            .frame(height: 1)
+                                            .alignmentGuide(.top) { $0[.top] + 76 }
+                                            .id(reviewAnchorID)
+                                    }
                                     .navigationDestination(isPresented: $showReviewList) {
                                         ReviewListView(
                                             classId: detail.classId,
@@ -124,6 +136,7 @@ struct ClassDetailView: View {
                         geometry.contentOffset.y
                     } action: { _, newValue in
                         scrollOffsetY = newValue
+                    }
                     }
                 }
 
