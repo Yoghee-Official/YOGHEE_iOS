@@ -32,7 +32,7 @@ enum PolicyType: String, CaseIterable, Hashable, Identifiable {
         case .privacy: return "개인정보 처리방침"
         case .location: return "위치정보 이용약관"
         case .marketing: return "마케팅 활용 동의서"
-        case .refund: return "환불정책"
+        case .refund: return "취소 및 환불 규정"
         }
     }
 
