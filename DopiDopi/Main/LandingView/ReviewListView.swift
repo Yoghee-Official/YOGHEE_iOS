@@ -38,21 +38,8 @@ struct ReviewListView: View {
         .task {
             container.handleIntent(.load)
         }
-        // 비로그인 상태에서 나만 보기·지도자만 보기를 누르면 로그인 화면 노출
-        .sheet(isPresented: Binding(
-            get: { container.state.showLoginSheet },
-            set: { isPresented in
-                if !isPresented && container.state.showLoginSheet {
-                    container.handleIntent(authManager.isAuthenticated ? .loginSucceeded : .loginDismissed)
-                }
-            }
-        )) {
-            LoginView()
-        }
-        .onChange(of: authManager.isAuthenticated) { isAuthenticated in
-            if isAuthenticated && container.state.showLoginSheet {
-                container.handleIntent(.loginSucceeded)
-            }
+        .onChange(of: authManager.isAuthenticated) { _ in
+            container.handleIntent(.authChanged)
         }
     }
 
@@ -133,12 +120,12 @@ struct ReviewListView: View {
             .padding(.bottom, 20)
     }
 
-    // MARK: - 공개 범위 칩 (전체 / 나만 보기 / 지도자만 보기)
+    // MARK: - 공개 범위 칩 (모든 기록 / 나의 기록 / 도피민 기록)
 
     private var visibilityChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(ReviewVisibilityTab.allCases, id: \.self) { tab in
+                ForEach(container.state.visibleTabs, id: \.self) { tab in
                     visibilityChip(tab)
                 }
             }
@@ -199,7 +186,7 @@ struct ReviewListView: View {
                 .padding(.top, 60)
                 .padding(.horizontal, 24)
             } else if container.state.reviews.isEmpty {
-                Text("첫 수련 기록을 남겨보세요!")
+                Text(container.state.selectedTab.emptyMessage)
                     .pretendardFont(.medium, size: 12)
                     .foregroundColor(.DarkBlack)
                     .tracking(-0.408)
@@ -209,20 +196,6 @@ struct ReviewListView: View {
                 LazyVStack(spacing: 16) {
                     ForEach(container.state.reviews, id: \.reviewId) { review in
                         ReviewListItemView(review: review)
-                    }
-
-                    if container.state.hasNext {
-                        if container.state.isLoadingMore {
-                            LoadingIconView()
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 20)
-                        } else {
-                            Color.clear
-                                .frame(height: 1)
-                                .onAppear {
-                                    container.handleIntent(.loadNextPage)
-                                }
-                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -259,10 +232,13 @@ private struct ReviewListItemView: View {
                 profileRow
                 visibilityTag
                 if let content = review.content, !content.isEmpty {
+                    // PN_MO_1 4a 등록한 내용: 최대 8줄 노출
                     Text(content)
                         .pretendardFont(.medium, size: 12)
                         .foregroundColor(.DarkBlack)
                         .tracking(-0.408)
+                        .lineLimit(8)
+                        .truncationMode(.tail)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Text(formattedDate)

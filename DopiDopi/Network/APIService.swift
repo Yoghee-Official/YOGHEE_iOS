@@ -569,18 +569,15 @@ class APIService {
         return try await get(endPoint: Endpoint.feed.path, parameters: nil, headers: headers)
     }
 
-    /// 수련 기록 목록 조회 (GET /api/review/{classId}?page=&sort=&visibility=)
-    /// - visibility: nil = 전체, PRIVATE = 나만 보기, INSTRUCTOR = 지도자만 보기 (PUBLIC을 보내면 400)
-    /// - 토큰은 선택. 로그인 상태면 내가 쓴 기록·(지도자일 때) 지도자만 보기 기록까지 내려온다
-    func getReviews(classId: String, page: Int, sort: String, visibility: String? = nil) async throws -> ReviewPageResponse {
+    /// 수련 기록 목록 조회 (GET /api/review/{classId}): 전체·나의 기록·지도자만 보기 목록을 한 번에 받음
+    /// - 토큰은 선택. 로그인 상태면 내가 쓴 기록, 이 수련의 지도자면 지도자만 보기 기록까지 내려온다
+    func getReviews(classId: String) async throws -> ReviewListResponse {
         let endpoint = Endpoint.reviews(classId: classId)
-        var parameters: Parameters = ["page": page, "sort": sort]
-        if let visibility { parameters["visibility"] = visibility }
         var headers: HTTPHeaders? = nil
         if let token = await getAccessToken() {
             headers = ["Authorization": "Bearer \(token)"]
         }
-        return try await get(endPoint: endpoint.path, parameters: parameters, headers: headers)
+        return try await get(endPoint: endpoint.path, parameters: nil, headers: headers)
     }
 
     /// 자격증 인증 등록 (POST /api/my/license). imageUrl은 /api/image/presign 응답의 imageUrl(전체 URL)을 그대로 전달한다.

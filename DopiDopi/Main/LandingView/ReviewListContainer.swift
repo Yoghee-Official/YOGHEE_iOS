@@ -2,87 +2,71 @@
 //  ReviewListContainer.swift
 //  YOGHEE
 //
-//  수련 기록 목록(RV_MO_1) - GET /api/review/{classId}
+//  수련 기록 목록(PN_MO_1) - GET /api/review/{classId}
 //
 
 import SwiftUI
 
-// MARK: - Sort Option
-
-enum ReviewSortOption: String, CaseIterable {
-    case recent  = "recent"
-    case oldest  = "oldest"
-
-    var title: String {
-        switch self {
-        case .recent: return "최신순"
-        case .oldest: return "오래된 순"
-        }
-    }
-}
-
 // MARK: - Visibility Tab
 
-/// 공개 범위 탭. 서버 visibility 쿼리: 생략 = 전체, PRIVATE = 나만 보기, INSTRUCTOR = 지도자만 보기
+/// PN_MO_1 3a 공개 범위 탭
 enum ReviewVisibilityTab: CaseIterable {
     case all
-    case privateOnly
-    case instructorOnly
+    case mine
+    case leaderOnly
 
     var title: String {
         switch self {
-        case .all: return "전체"
-        case .privateOnly: return "나만 보기"
-        case .instructorOnly: return "지도자만 보기"
+        case .all: return "모든 기록"
+        case .mine: return "나의 기록"
+        case .leaderOnly: return "도피민 기록"
         }
     }
 
-    /// visibility 쿼리 값 (전체는 생략)
-    var queryValue: String? {
+    /// 기록이 없을 때 방어문구 (모든 기록·나의 기록은 같은 문구)
+    var emptyMessage: String {
         switch self {
-        case .all: return nil
-        case .privateOnly: return "PRIVATE"
-        case .instructorOnly: return "INSTRUCTOR"
+        case .all, .mine: return "첫 수련 기록을 남겨보세요!"
+        case .leaderOnly: return "아직 작성된 수련 기록이 없어요."
         }
     }
-
-    /// 나만 보기·지도자만 보기는 로그인해야 볼 수 있음 (비로그인이면 로그인 화면 노출)
-    var requiresLogin: Bool { self != .all }
 }
 
 // MARK: - Intent
 
 enum ReviewListIntent {
     case load
-    /// 당겨서 새로고침 - 기존 목록을 유지한 채 첫 페이지부터 다시 불러옴
+    /// 당겨서 새로고침 - 기존 목록을 유지한 채 다시 불러옴
     case refresh
-    case loadNextPage
     case selectTab(ReviewVisibilityTab)
-    /// 로그인 화면에서 로그인 완료 → 누르려던 탭으로 이동
-    case loginSucceeded
-    /// 로그인 화면이 로그인 없이 닫힘
-    case loginDismissed
+    /// 로그인 상태가 바뀜 (내 기록·지도자 여부가 달라지므로 다시 불러옴)
+    case authChanged
 }
 
 // MARK: - State
 
 struct ReviewListState: Equatable {
-    var reviews: [YogaReviewDTO] = []
-    /// 시안에 정렬 UI가 없어 최신순 고정
-    var sort: ReviewSortOption = .recent
+    var list: ReviewListDTO?
     var selectedTab: ReviewVisibilityTab = .all
-    /// 비로그인 상태에서 누른 탭 (로그인 완료 시 이동)
-    var pendingTab: ReviewVisibilityTab? = nil
-    var showLoginSheet: Bool = false
-    var currentPage: Int = 0
-    /// 총 수련 기록 수 (비공개 포함)
+    /// 총 수련 기록 수 (전체 공개 기록만)
     var totalCount: Int = 0
-    var hasNext: Bool = false
     var isLoading: Bool = false
     /// 당겨서 새로고침 진행 중 (전체 화면 로딩 없이 기존 목록 유지)
     var isRefreshing: Bool = false
-    var isLoadingMore: Bool = false
     var errorMessage: String? = nil
+
+    /// 3a 노출할 탭: 도피민 기록은 이 수련의 지도자에게만 (서버가 leader 목록을 내려준 경우)
+    var visibleTabs: [ReviewVisibilityTab] {
+        ReviewVisibilityTab.allCases.filter { $0 != .leaderOnly || list?.leader != nil }
+    }
+
+    var reviews: [YogaReviewDTO] {
+        switch selectedTab {
+        case .all: return list?.all ?? []
+        case .mine: return list?.my ?? []
+        case .leaderOnly: return list?.leader ?? []
+        }
+    }
 }
 
 // MARK: - Container
@@ -92,7 +76,7 @@ class ReviewListContainer: ObservableObject {
     @Published private(set) var state = ReviewListState()
 
     let classId: String
-    /// 탭을 빠르게 바꿀 때 이전 요청 응답이 늦게 도착해 덮어쓰지 않도록 요청 순번으로 구분
+    /// 이전 요청 응답이 늦게 도착해 덮어쓰지 않도록 요청 순번으로 구분
     private var requestSequence = 0
 
     init(classId: String, initialTotalCount: Int = 0) {
@@ -102,88 +86,43 @@ class ReviewListContainer: ObservableObject {
 
     func handleIntent(_ intent: ReviewListIntent) {
         switch intent {
-        case .load:
-            load(reset: true)
+        case .load, .authChanged:
+            load()
         case .refresh:
             guard !state.isLoading, !state.isRefreshing else { return }
-            load(reset: true, isRefresh: true)
-        case .loadNextPage:
-            guard state.hasNext, !state.isLoading, !state.isLoadingMore, !state.isRefreshing else { return }
-            load(reset: false)
+            load(isRefresh: true)
         case .selectTab(let tab):
-            guard tab != state.selectedTab else { return }
-            if tab.requiresLogin && !AuthManager.shared.isAuthenticated {
-                state.pendingTab = tab
-                state.showLoginSheet = true
-                return
-            }
             state.selectedTab = tab
-            load(reset: true)
-        case .loginSucceeded:
-            state.showLoginSheet = false
-            // 로그인하면 전체 탭에도 내가 쓴 기록이 포함되므로 선택 탭과 상관없이 다시 불러옴
-            if let pendingTab = state.pendingTab {
-                state.selectedTab = pendingTab
-            }
-            state.pendingTab = nil
-            load(reset: true)
-        case .loginDismissed:
-            state.showLoginSheet = false
-            state.pendingTab = nil
         }
     }
 
-    private func load(reset: Bool, isRefresh: Bool = false) {
-        if reset {
-            if isRefresh {
-                // 새로고침은 응답이 올 때까지 기존 목록을 그대로 보여줌
-                state.isRefreshing = true
-            } else {
-                state.isLoading = true
-                state.reviews = []
-                state.hasNext = false
-            }
-            state.isLoadingMore = false
-            state.currentPage = 0
+    private func load(isRefresh: Bool = false) {
+        if isRefresh {
+            state.isRefreshing = true
         } else {
-            state.isLoadingMore = true
+            state.isLoading = true
+            state.list = nil
         }
         state.errorMessage = nil
 
         requestSequence += 1
         let sequence = requestSequence
-        let page = reset ? 0 : state.currentPage + 1
-        let sort = state.sort.rawValue
-        let visibility = state.selectedTab.queryValue
 
         Task { @MainActor in
             do {
-                let response = try await APIService.shared.getReviews(
-                    classId: classId,
-                    page: page,
-                    sort: sort,
-                    visibility: visibility
-                )
+                let response = try await APIService.shared.getReviews(classId: classId)
                 guard sequence == requestSequence else { return }
-                let dto = response.data
-                if reset {
-                    state.reviews = dto.reviews
-                } else {
-                    state.reviews += dto.reviews
-                }
-                state.currentPage  = dto.page
-                state.totalCount   = dto.totalCount
-                state.hasNext      = dto.hasNext
-                state.isLoading    = false
-                state.isRefreshing  = false
-                state.isLoadingMore = false
+                state.list = response.data
+                state.totalCount = response.data.totalCount
             } catch {
                 guard sequence == requestSequence else { return }
-                state.errorMessage  = error.localizedDescription
-                state.isLoading     = false
-                state.isRefreshing  = false
-                state.isLoadingMore = false
+                state.errorMessage = error.localizedDescription
             }
+            if state.list != nil, !state.visibleTabs.contains(state.selectedTab) {
+                state.selectedTab = .all
+            }
+            state.isLoading = false
+            state.isRefreshing = false
         }
     }
 }
