@@ -10,6 +10,10 @@ import SwiftUI
 
 struct ReservationHistoryView: View {
     @StateObject private var container: ReservationHistoryContainer
+    /// RC_MO_1_popup 수련 기록 작성 대상
+    @State private var writingReservation: ReservationDTO?
+    /// 수련 기록 보기 → 수련 기록 목록(PN_MO_1)
+    @State private var reviewListClassId: String?
 
     /// - onCancelRequest: Alert_13 "확인" → 취소 요청(CL_MO_1) 화면 이동
     init(onCancelRequest: @escaping (ReservationDTO) -> Void) {
@@ -39,6 +43,26 @@ struct ReservationHistoryView: View {
                     onConfirm: { container.handleIntent(.confirmCancel) },
                     onDismiss: { container.handleIntent(.dismissCancel) }
                 )
+            }
+        }
+        .fullScreenCover(item: $writingReservation) { reservation in
+            ReviewWriteView(
+                reservation: reservation,
+                onClose: { writingReservation = nil },
+                onSubmitted: {
+                    writingReservation = nil
+                    // 등록 후 버튼이 "수련 기록 보기"로 바뀌도록 다시 조회
+                    container.handleIntent(.refresh)
+                }
+            )
+            .presentationBackground(.clear)
+        }
+        .navigationDestination(isPresented: Binding(
+            get: { reviewListClassId != nil },
+            set: { if !$0 { reviewListClassId = nil } }
+        )) {
+            if let classId = reviewListClassId {
+                ReviewListView(classId: classId, initialReviewCount: 0)
             }
         }
     }
@@ -128,7 +152,11 @@ struct ReservationHistoryView: View {
                                 onCancelTap: { container.handleIntent(.requestCancel(reservation)) }
                             )
                         case .expired:
-                            ExpiredClassCardView(reservation: reservation)
+                            ExpiredClassCardView(
+                                reservation: reservation,
+                                onWriteReview: { writingReservation = reservation },
+                                onViewReview: { reviewListClassId = reservation.classId }
+                            )
                         }
                     }
                 }
@@ -170,6 +198,10 @@ private struct ReservedClassCardView: View {
 // MARK: - 3d / 3e: 만료 유닛 + 수련 기록 버튼
 private struct ExpiredClassCardView: View {
     let reservation: ReservationDTO
+    /// 수련 기록 남기기 → RC_MO_1_popup
+    let onWriteReview: () -> Void
+    /// 수련 기록 보기 → 수련 기록 목록(PN_MO_1)
+    let onViewReview: () -> Void
 
     var body: some View {
         ReservationCardContainer(isCancelled: false) {
@@ -182,16 +214,12 @@ private struct ExpiredClassCardView: View {
                 // 하루수련: 출석 완료 시에만 작성 가능, 작성한 기록이 있으면 보기
                 switch reservation.review {
                 case .writable:
-                    Button {
-                        print("✍️ [내역 보기] 수련 기록 남기기 클릭 - TODO: 수련 기록 작성 팝업(RC_MO_1_popup) 이동 (reservationId: \(reservation.reservationId))")
-                    } label: {
+                    Button(action: onWriteReview) {
                         ReservationCardButtonLabel(title: "수련 기록 남기기", style: .orange)
                     }
                     .buttonStyle(.plain)
                 case .written:
-                    Button {
-                        print("📝 [내역 보기] 수련 기록 보기 클릭 - TODO: 수련 기록 목록 화면 이동 (reviewId: \(reservation.reviewId ?? "-"))")
-                    } label: {
+                    Button(action: onViewReview) {
                         ReservationCardButtonLabel(title: "수련 기록 보기", style: .gray)
                     }
                     .buttonStyle(.plain)

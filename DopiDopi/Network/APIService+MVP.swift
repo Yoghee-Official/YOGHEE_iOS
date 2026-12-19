@@ -90,6 +90,40 @@ extension APIService {
     }
 }
 
+// MARK: - 수련 기록 작성 (RC_MO_1_popup)
+
+/// 리뷰 작성 가능 항목 (GET /api/review/writable). MVP는 하루수련만 반환
+struct WritableReviewDTO: Codable, Equatable {
+    let classId: String?
+    let className: String?
+    let classType: String?
+    let classThumbnail: String?
+    let userTicketId: String?
+    let sessionDate: String?
+    let writableUntil: String?
+    /// 이 수련에 남겨진 수련 기록 수 (비공개 포함, 1b 배지)
+    let recordCount: Int?
+}
+
+extension APIService {
+    func getWritableReviews() async throws -> [WritableReviewDTO] {
+        let response: NotificationAPIResponse<[WritableReviewDTO]> = try await get(endPoint: "/api/review/writable", parameters: nil, headers: try await requiredAuthHeaders())
+        return response.data
+    }
+
+    /// 수련 기록 작성 (POST /api/review). 별점·제목 없음, 사진은 presign(type=review) imageUrl 전체 URL
+    func createReview(classId: String, userTicketId: String, content: String, visibility: String, imageUrls: [String]) async throws {
+        var parameters: Parameters = [
+            "classId": classId,
+            "userTicketId": userTicketId,
+            "content": content,
+            "visibility": visibility
+        ]
+        if !imageUrls.isEmpty { parameters["imageUrls"] = imageUrls }
+        let _: APIEmptyResponse = try await post(endPoint: "/api/review", parameters: parameters, headers: try await requiredAuthHeaders())
+    }
+}
+
 // MARK: - 상담 예약 (CD_MO_2_popup)
 
 extension APIService {

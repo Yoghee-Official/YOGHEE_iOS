@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		702E1A6D491A4EC09530913B /* ReviewWriteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939B741F383D47BDBD3DC2A7 /* ReviewWriteView.swift */; };
 		607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */; };
 		C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */; };
 		4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */; };
@@ -184,6 +185,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		939B741F383D47BDBD3DC2A7 /* ReviewWriteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewWriteView.swift; sourceTree = "<group>"; };
 		916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Performance/LeaderPerformanceView.swift"; sourceTree = "<group>"; };
 		A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPerformanceModels.swift; sourceTree = "<group>"; };
 		4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LeaderIntroduction/LeaderIntroductionView.swift"; sourceTree = "<group>"; };
@@ -1029,6 +1031,7 @@
 		EFCA171854864DB39177D2B5 /* ReservationHistory */ = {
 			isa = PBXGroup;
 			children = (
+				939B741F383D47BDBD3DC2A7 /* ReviewWriteView.swift */,
 				9918085499E64089AFB48769 /* ReservationHistoryView.swift */,
 				AE360E1BB3794511B4CB281A /* ReservationHistoryContainer.swift */,
 				EB6F894AFF664667F0C3D0A1 /* ReservationCancelView.swift */,
@@ -1134,6 +1137,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				702E1A6D491A4EC09530913B /* ReviewWriteView.swift in Sources */,
 				607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */,
 				C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */,
 				4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */,
