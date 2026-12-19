@@ -89,8 +89,7 @@ struct CenterDTO: Codable, Equatable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        // TODO: 서버 배포 후 fallback 제거
-        classId      = try c.decodeIfPresent(String.self, forKey: .classId) ?? "0da375aa-aa54-47ec-aa8c-cac0c0690b1e"
+        classId      = try c.decode(String.self,  forKey: .classId)
         centerId     = try c.decode(String.self,  forKey: .centerId)
         address      = try c.decode(String.self,  forKey: .address)
         name         = try c.decode(String.self,  forKey: .name)
