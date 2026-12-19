@@ -51,6 +51,22 @@ extension APIService {
     }
 }
 
+// MARK: - 지도자 프로필 소개 (TP_MO_1)
+
+extension APIService {
+    /// 지도자 소개(최대 260자)·경력 년수(0~20)·이력·수련 사진 변경 (PUT /api/my/leader/introduction)
+    /// 이력과 수련 사진(최대 10장, 전체 URL)은 보낸 목록으로 전체 교체됨
+    func updateLeaderIntroduction(introduction: String, career: Int, histories: [String], practicePhotos: [String]) async throws {
+        let parameters: Parameters = [
+            "introduction": introduction,
+            "career": career,
+            "histories": histories,
+            "practicePhotos": practicePhotos
+        ]
+        let _: APIEmptyResponse = try await put(endPoint: "/api/my/leader/introduction", parameters: parameters, headers: try await requiredAuthHeaders())
+    }
+}
+
 // MARK: - 상담 예약 (CD_MO_2_popup)
 
 extension APIService {

@@ -117,6 +117,14 @@ struct MyPageTabView: View {
                     InquiryView()
                 case .memberLookup:
                     MemberLookupView()
+                case .leaderIntroduction:
+                    LeaderIntroductionView(
+                        introduction: container.state.myPageData?.leaderProfile?.introduction,
+                        career: container.state.myPageData?.leaderProfile?.career,
+                        histories: container.state.myPageData?.leaderProfile?.histories ?? [],
+                        practicePhotos: container.state.myPageData?.leaderProfile?.practicePhotos ?? [],
+                        onSaved: { container.handleIntent(.loadMyPageData) }
+                    )
                 }
             }
             .onChange(of: container.state.navigationDestination) { _, newValue in
@@ -268,6 +276,9 @@ struct MyPageSectionView: View {
                         onCategoryTap: {
                             // TODO: 지도자 카테고리 분석 화면 이동
                             print("지도자 카테고리 분석 클릭")
+                        },
+                        onIntroductionEditTap: {
+                            container.handleIntent(.openLeaderIntroduction)
                         }
                     )
                 }

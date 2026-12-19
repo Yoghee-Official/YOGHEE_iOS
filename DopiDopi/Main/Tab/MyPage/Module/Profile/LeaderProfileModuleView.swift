@@ -14,6 +14,8 @@ struct LeaderProfileModuleView: View {
     let onNotificationTap: () -> Void
     let onLevelInfoTap: () -> Void
     let onCategoryTap: () -> Void
+    /// 2h 지도자 프로필 수정 버튼 → 지도자 프로필 등록(TP_MO_1)
+    var onIntroductionEditTap: () -> Void = {}
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -29,12 +31,13 @@ struct LeaderProfileModuleView: View {
                         Spacer()
                     }
                     
-                    // 우측 상단 버튼들 - 우측 정렬
-                    HStack {
+                    // 좌측 상단 프로필 수정 / 우측 상단 버튼들
+                    HStack(alignment: .top) {
+                        introductionEditButton
                         Spacer()
                         topRightButtons
                     }
-                    .padding(.trailing, 26)
+                    .padding(.horizontal, 26)
                 }
                 .padding(.top, 18)
                 
@@ -95,6 +98,20 @@ struct LeaderProfileModuleView: View {
         }
     }
     
+    // MARK: - 2h 지도자 프로필 수정 버튼
+    private var introductionEditButton: some View {
+        Button(action: onIntroductionEditTap) {
+            Image("EditIcon")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 23, height: 23)
+                .frame(height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("지도자 프로필 수정")
+    }
+
     // MARK: - Top Right Buttons
     private var topRightButtons: some View {
         VStack(spacing: 12) {
@@ -148,18 +165,20 @@ struct LeaderProfileModuleView: View {
     // MARK: - Promotion Section
     private var promotionSection: some View {
         VStack(spacing: 4) {
-            if let introduction = profileData?.introduction {
-                Text(introduction)
+            if let introduction = profileData?.introduction, !introduction.isEmpty {
+                // 2e 최대 70자 노출, 초과 시 말줄임
+                Text(introduction.count > 70 ? String(introduction.prefix(70)) + "..." : introduction)
                     .pretendardFont(.medium, size: 12)
                     .foregroundColor(.DarkBlack)
                     .multilineTextAlignment(.center)
-            } //else {
-//                Text("소개글을 작성해주세요!")
-//                    .pretendardFont(.medium, size: 12)
-//                    .foregroundColor(.gray)
-//                    .multilineTextAlignment(.center)
-            //}
+            } else {
+                Text("프로필 소개를 작성해주세요!")
+                    .pretendardFont(.medium, size: 12)
+                    .foregroundColor(.DarkBlack.opacity(0.5))
+                    .multilineTextAlignment(.center)
+            }
         }
+        .padding(.horizontal, 26)
         .frame(maxWidth: .infinity)
     }
     

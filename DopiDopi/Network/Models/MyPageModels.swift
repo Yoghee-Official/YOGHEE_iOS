@@ -67,6 +67,9 @@ struct LeaderProfileDTO: Codable, Equatable {
     let totalReview: Int?          // 총 리뷰 수
     let totalMyClass: Int?          // 총 수업 수
     let introduction: String?       // 소개
+    var career: Int? = nil          // 경력 년수 (TP_MO_1 2b, 0~20)
+    var histories: [String]? = nil      // 이력 (TP_MO_1 3c)
+    var practicePhotos: [String]? = nil // 수련 사진 URL (TP_MO_1 3e, 최대 10장)
     let certificate: String?        // 자격증
     let popularCategory: String?    // 인기 카테고리
     let reservedCount: Int?         // 예약 수

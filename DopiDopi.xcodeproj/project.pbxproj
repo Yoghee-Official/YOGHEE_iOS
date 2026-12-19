@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */; };
 		01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */; };
 		0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */; };
 		FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */; };
@@ -181,6 +182,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LeaderIntroduction/LeaderIntroductionView.swift"; sourceTree = "<group>"; };
 		D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestContainer.swift"; sourceTree = "<group>"; };
 		FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestView.swift"; sourceTree = "<group>"; };
 		03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassLocationMapView.swift; sourceTree = "<group>"; };
@@ -636,6 +638,7 @@
 		522CE5C12F12A6BF0063FDF5 /* MyPage */ = {
 			isa = PBXGroup;
 			children = (
+				4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */,
 				EA97ECB2D73C49FE8CCA49B3 /* OpenedClass */,
 				556E656D6D864CA7AB114198 /* SavedClass */,
 				EFCA171854864DB39177D2B5 /* ReservationHistory */,
@@ -1125,6 +1128,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */,
 				01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */,
 				0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */,
 				FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */,

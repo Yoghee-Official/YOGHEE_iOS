@@ -41,6 +41,8 @@ enum MyPageNavigationDestination: Hashable {
     case inquiry
     /// 지도자 "회원 조회" 모듈 더보기 → 회원 조회 (SM_MO_1)
     case memberLookup
+    /// TP_MO_1 지도자 프로필 등록 (프로필 소개)
+    case leaderIntroduction
 }
 
 // MARK: - Intent
@@ -60,6 +62,8 @@ enum MyPageTabIntent {
     case openNotifications
     case viewLevelInfo
     case viewCategoryAnalysis
+    /// 지도자 2e 프로필 소개 글 → TP_MO_1
+    case openLeaderIntroduction
     
     // ClassRegister 액션
     case openClassRegister
@@ -162,6 +166,9 @@ class MyPageTabContainer: ObservableObject {
             log("레벨 정보 클릭")
             // TODO: 레벨 상세 화면 이동
             
+        case .openLeaderIntroduction:
+            state.navigationDestination = .leaderIntroduction
+
         case .viewCategoryAnalysis:
             log("카테고리 분석 클릭")
             // TODO: 카테고리 분석 화면 이동
