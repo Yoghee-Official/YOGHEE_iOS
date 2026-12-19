@@ -62,7 +62,7 @@ struct OnedayClassImageRegisterView: View {
         }
         .background(Color.SandBeige)
         .customNavigationBar(
-            title: "이미지 등록",
+            title: "이미지 \(container.state.actionWord)",
             trailingTitle: "문의하기",
             onTrailingTap: { handleInquiryTap() }
         )
@@ -111,7 +111,7 @@ struct OnedayClassImageRegisterView: View {
     // MARK: - 2a: 수련원 이미지 등록 헤더 (스티키)
     private var imageSectionHeader: some View {
         VStack(alignment: .leading, spacing: 8.ratio()) {
-            Text("수련원 이미지 등록")
+            Text("수련원 이미지 \(container.state.actionWord)")
                 .pretendardFont(.bold, size: 16)
                 .foregroundColor(.DarkBlack)
             Text("드래그로 이미지 순서를 변경할 수 있어요.")

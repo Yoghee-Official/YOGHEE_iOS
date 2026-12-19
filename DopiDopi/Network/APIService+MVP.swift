@@ -124,6 +124,78 @@ extension APIService {
     }
 }
 
+// MARK: - 개설한 수련 공지 (OC_MO_1_popup)
+
+extension APIService {
+    /// 수련별 월간 회차 (year·month 생략 시 이번 달)
+    func getLeaderClassSessions(classId: String, year: Int, month: Int) async throws -> [LeaderNoticeSessionDTO] {
+        let response: NotificationAPIResponse<[LeaderNoticeSessionDTO]> = try await get(
+            endPoint: "/api/leader/classes/\(classId)/sessions",
+            parameters: ["year": year, "month": month],
+            headers: try await requiredAuthHeaders()
+        )
+        return response.data
+    }
+
+    /// 지도자 공지 발송. sessionIds가 비면 수련 전체 신청자 대상, 제목은 서버가 생성
+    func sendLeaderNotice(classId: String, content: String, sessionIds: [String]) async throws {
+        var parameters: Parameters = ["classId": classId, "content": content]
+        if !sessionIds.isEmpty { parameters["sessionIds"] = sessionIds }
+        let _: APIEmptyResponse = try await post(endPoint: "/api/leader/notifications", parameters: parameters, headers: try await requiredAuthHeaders())
+    }
+}
+
+// MARK: - 개설한 수련 수정·복사 (OC_MO_1 3c)
+
+/// GET /api/leader/classes/{classId}: 수련 상세 + 지도자 수정용 값(할인 전 금액, 시간표 등록 월)
+struct LeaderClassEditDTO: Codable {
+    struct Extras: Codable {
+        struct ScheduleMonth: Codable { let year: Int; let month: Int }
+        let originalPrice: Int?
+        let scheduleYear: Int?
+        let scheduleMonth: Int?
+        let scheduleMonths: [ScheduleMonth]?
+        /// [정규수련] 요가원 휴무 정책
+        let holidayPolicy: ClassRegisterHolidayPolicyDto?
+    }
+
+    let detail: YogaClassDetailDTO
+    let extras: Extras
+
+    init(from decoder: Decoder) throws {
+        detail = try YogaClassDetailDTO(from: decoder)
+        extras = try Extras(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try detail.encode(to: encoder)
+    }
+}
+
+extension APIService {
+    /// 지도자용 수련 관리 상세 (정규수련은 year·month 생략 시 이번 달 시간표)
+    func getLeaderClassForEdit(classId: String, year: Int? = nil, month: Int? = nil) async throws -> LeaderClassEditDTO {
+        var parameters: Parameters = [:]
+        if let year { parameters["scheduleYear"] = year }
+        if let month { parameters["scheduleMonth"] = month }
+        let response: NotificationAPIResponse<LeaderClassEditDTO> = try await get(
+            endPoint: "/api/leader/classes/\(classId)",
+            parameters: parameters.isEmpty ? nil : parameters,
+            headers: try await requiredAuthHeaders()
+        )
+        return response.data
+    }
+
+    /// 수련 수정 (PUT /api/class/{classId}). null 필드는 기존 값 유지, type·centerId는 변경 불가
+    func updateClass(classId: String, body: ClassRegisterRequestDto) async throws {
+        var parameters = try body.asDictionary()
+        // type·centerId는 변경 불가 필드라 보내지 않음 (null·누락 필드는 서버가 기존 값 유지)
+        parameters.removeValue(forKey: "type")
+        parameters.removeValue(forKey: "centerId")
+        let _: APIEmptyResponse = try await put(endPoint: "/api/class/\(classId)", parameters: parameters, headers: try await requiredAuthHeaders())
+    }
+}
+
 // MARK: - 상담 예약 (CD_MO_2_popup)
 
 extension APIService {

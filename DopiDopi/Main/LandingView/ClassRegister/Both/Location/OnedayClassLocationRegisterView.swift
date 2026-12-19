@@ -54,7 +54,7 @@ struct OnedayClassLocationRegisterView: View {
         }
         .background(Color.SandBeige)
         .customNavigationBar(
-            title: "수련 장소 등록",
+            title: "수련 장소 \(container.state.actionWord)",
             trailingTitle: "문의하기",
             onTrailingTap: { handleInquiryTap() }
         )
@@ -67,6 +67,14 @@ struct OnedayClassLocationRegisterView: View {
         }
     }
     
+    private var isEditing: Bool { container.state.editingClassId != nil }
+
+    /// 서버가 수련 장소(centerId) 변경을 지원하지 않아, 수정에서는 현재 장소만 보여줌
+    private var selectableCenters: [CenterBaseDTO] {
+        guard isEditing else { return container.state.centers }
+        return container.state.centers.filter { $0.centerId == container.state.selectedCenterId }
+    }
+
     private func handleInquiryTap() {
         showInquiryAlert = true
     }
@@ -124,11 +132,12 @@ struct OnedayClassLocationRegisterView: View {
                 .buttonStyle(.plain)
             } else {
                 VStack(spacing: 12.ratio()) {
-                    ForEach(container.state.centers) { center in
+                    ForEach(selectableCenters) { center in
                         CenterCardView(
                             center: center,
                             isSelected: container.state.selectedCenterId == center.centerId,
                             onTap: {
+                                guard !isEditing else { return }
                                 let nextId = container.state.selectedCenterId == center.centerId ? nil : center.centerId
                                 container.handleIntent(.selectCenter(nextId))
                             }

@@ -46,6 +46,25 @@ struct OpenedClassListView: View {
                 container.handleIntent(.applyCategoryFilter($0))
             }
         }
+        .navigationDestination(isPresented: Binding(
+            get: { container.state.editTarget != nil },
+            set: { if !$0 { container.handleIntent(.clearEditTarget) } }
+        )) {
+            if let target = container.state.editTarget {
+                OpenedClassEditEntryView(classId: target.classId, mode: target.isCopy ? .copy : .edit)
+            }
+        }
+        .fullScreenCover(item: Binding(
+            get: { container.state.noticeTarget },
+            set: { if $0 == nil { container.handleIntent(.closeNotice) } }
+        )) { item in
+            OpenedClassNoticeView(
+                item: item,
+                onClose: { container.handleIntent(.closeNotice) },
+                onSent: { container.handleIntent(.noticeSent) }
+            )
+            .presentationBackground(.clear)
+        }
         .overlay {
             if container.state.pendingDelete != nil {
                 // Alert_20

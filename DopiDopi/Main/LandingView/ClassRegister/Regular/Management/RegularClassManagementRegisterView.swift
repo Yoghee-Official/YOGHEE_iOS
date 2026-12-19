@@ -70,7 +70,7 @@ struct RegularClassManagementRegisterView: View {
         )
         .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .fullScreenCover(isPresented: $showResultPopup) {
-            ClassRegisterResultPopupView(onDismiss: { showResultPopup = false })
+            ClassRegisterResultPopupView(actionWord: container.state.actionWord, onDismiss: { showResultPopup = false })
         }
         .fullScreenCover(isPresented: Binding(
             get: { previewDetail != nil },
@@ -92,7 +92,7 @@ struct RegularClassManagementRegisterView: View {
                 LoadingIconView()
             }
         }
-        .alert("등록 실패", isPresented: Binding(
+        .alert("\(container.state.actionWord) 실패", isPresented: Binding(
             get: { registerError != nil },
             set: { if !$0 { registerError = nil } }
         )) {
@@ -241,7 +241,7 @@ struct RegularClassManagementRegisterView: View {
                 // .buttonStyle(.plain)
                 // .disabled(!canProceed)
                 Button(action: completeRegistration) {
-                    Text("등록")
+                    Text(container.state.actionWord)
                         .pretendardFont(.medium, size: 15)
                         .foregroundColor(canProceed ? .DarkBlack : .Info)
                         .frame(maxWidth: .infinity)
@@ -548,7 +548,7 @@ private struct RegularScheduleTimelineView: View {
 
 // MARK: - Date / weekday helpers
 
-private enum RegularScheduleDateHelper {
+enum RegularScheduleDateHelper {
     private static let df: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
@@ -958,7 +958,7 @@ private struct RegularOperationBottomSheet: View {
     private func apply() {
         let dates = RegularScheduleDateHelper.anchorDates(for: selectedWeekdays)
         guard !dates.isEmpty else { return }
-        let dto = NewScheduleDTO(
+        var dto = NewScheduleDTO(
             scheduleId: nil,
             localId: UUID().uuidString,
             dates: dates,
@@ -970,6 +970,10 @@ private struct RegularOperationBottomSheet: View {
             instructorNote: instructorNote.trimmingCharacters(in: .whitespacesAndNewlines),
             practiceMonth: practiceMonth
         )
+        // 수련 수정 중 기존 시간표를 고친 경우: 남아 있는 요일의 기존 scheduleId 유지
+        if case .edit(let original) = context, let ids = original.regularScheduleIds {
+            dto.regularScheduleIds = ids.filter { selectedWeekdays.contains($0.key) }
+        }
         onApply(dto, replacingId)
     }
 }

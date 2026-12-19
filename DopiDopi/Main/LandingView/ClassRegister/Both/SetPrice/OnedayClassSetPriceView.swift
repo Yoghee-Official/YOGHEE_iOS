@@ -77,7 +77,7 @@ struct OnedayClassSetPriceView: View {
         )
         .kakaoChannelChatAlert(isPresented: $showInquiryAlert)
         .fullScreenCover(isPresented: $showResultPopup) {
-            ClassRegisterResultPopupView(onDismiss: {
+            ClassRegisterResultPopupView(actionWord: container.state.actionWord, onDismiss: {
                 showResultPopup = false
                 popToRoot?()
             })
@@ -101,7 +101,7 @@ struct OnedayClassSetPriceView: View {
                 LoadingIconView()
             }
         }
-        .alert("등록 실패", isPresented: Binding(
+        .alert("\(container.state.actionWord) 실패", isPresented: Binding(
             get: { registerError != nil },
             set: { if !$0 { registerError = nil } }
         )) {
@@ -388,7 +388,7 @@ struct OnedayClassSetPriceView: View {
                 }
                 .buttonStyle(.plain)
                 Button(action: completeRegistration) {
-                    Text("등록")
+                    Text(container.state.actionWord)
                         .pretendardFont(.semiBold, size: 15)
                         .foregroundColor(canComplete ? .DarkBlack : .Info)
                         .frame(maxWidth: .infinity)
@@ -531,6 +531,8 @@ private struct DiscountPeriodPickerSheet: View {
 // MARK: - 클래스 등록 완료 풀페이지 팝업 (피그마 2987-15994)
 struct ClassRegisterResultPopupView: View {
     @Environment(\.classRegisterPopToRoot) private var popToRoot
+    /// "등록" 또는 "수정"
+    let actionWord: String
     let onDismiss: () -> Void
     
     var body: some View {
@@ -542,7 +544,7 @@ struct ClassRegisterResultPopupView: View {
                     .foregroundColor(.DarkBlack)
                     .frame(maxWidth: .infinity)
                 
-                (Text("수련 등록이 ").foregroundColor(.DarkBlack)
+                (Text("수련 \(actionWord)이 ").foregroundColor(.DarkBlack)
                  + Text("완료").foregroundColor(.MindOrange)
                  + Text("되었어요.").foregroundColor(.DarkBlack))
                     .pretendardFont(.bold, size: 20)

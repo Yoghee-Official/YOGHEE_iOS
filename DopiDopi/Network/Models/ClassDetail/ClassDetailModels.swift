@@ -179,6 +179,9 @@ struct MasterInfo: Codable {
 struct PolicyInfo: Codable {
     let discountPrice: Int?
     let discountRate: Int?
+    /// 지도자 수정용 할인 시작일·종료일 (yyyy-MM-dd). 일반 상세 조회에서는 내려오지 않음
+    var discountStartDate: String? = nil
+    var discountEndDate: String? = nil
     let reservationNote: String?
     let refundPolicies: [RefundInfo]
 }

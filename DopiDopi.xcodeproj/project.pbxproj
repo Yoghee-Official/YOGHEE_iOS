@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C976D5F1B72E46D086263388 /* OpenedClassEditEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D76ECE6A60454CB58D4326 /* OpenedClassEditEntryView.swift */; };
+		A2B019B0BDB048578EA70547 /* OpenedClassNoticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C504ECCD26F946F6A66A789E /* OpenedClassNoticeView.swift */; };
 		702E1A6D491A4EC09530913B /* ReviewWriteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939B741F383D47BDBD3DC2A7 /* ReviewWriteView.swift */; };
 		607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */; };
 		C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */; };
@@ -185,6 +187,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C5D76ECE6A60454CB58D4326 /* OpenedClassEditEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenedClassEditEntryView.swift; sourceTree = "<group>"; };
+		C504ECCD26F946F6A66A789E /* OpenedClassNoticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenedClassNoticeView.swift; sourceTree = "<group>"; };
 		939B741F383D47BDBD3DC2A7 /* ReviewWriteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewWriteView.swift; sourceTree = "<group>"; };
 		916B56B7BB964FDB95A349A8 /* LeaderPerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Performance/LeaderPerformanceView.swift"; sourceTree = "<group>"; };
 		A31E2D42A34649E0871AC4C2 /* LeaderPerformanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPerformanceModels.swift; sourceTree = "<group>"; };
@@ -1021,6 +1025,8 @@
 		EA97ECB2D73C49FE8CCA49B3 /* OpenedClass */ = {
 			isa = PBXGroup;
 			children = (
+				C5D76ECE6A60454CB58D4326 /* OpenedClassEditEntryView.swift */,
+				C504ECCD26F946F6A66A789E /* OpenedClassNoticeView.swift */,
 				C1B4DAE42860487F9E6B608D /* OpenedClassListView.swift */,
 				A6251A963D6A48C09CC600DA /* OpenedClassListContainer.swift */,
 				AC440584D4974E9AB3749A38 /* OpenedClassCategoryFilterSheet.swift */,
@@ -1137,6 +1143,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C976D5F1B72E46D086263388 /* OpenedClassEditEntryView.swift in Sources */,
+				A2B019B0BDB048578EA70547 /* OpenedClassNoticeView.swift in Sources */,
 				702E1A6D491A4EC09530913B /* ReviewWriteView.swift in Sources */,
 				607520981C8B4B14839EA90E /* LeaderPerformanceView.swift in Sources */,
 				C32E7928CFBA4E05B60A4BA3 /* LeaderPerformanceModels.swift in Sources */,

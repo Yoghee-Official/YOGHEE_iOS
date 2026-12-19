@@ -155,6 +155,21 @@ struct ClassRegisterState: Equatable {
     var regularWeeklyOffWeekdays: Set<Int> = []
     /// 휴무로 지정한 공휴일 id (`RegularPublicHoliday.rawValue`)
     var regularPublicHolidayOffIds: Set<String> = RegularPublicHoliday.allHolidayIds
+
+    // MARK: 개설한 수련 수정 (OC_MO_1 3c)
+    /// 값이 있으면 등록 대신 PUT /api/class/{classId}로 수정
+    var editingClassId: String? = nil
+    /// 수정 모드에서 휴무 정보를 건드렸는지 (안 건드렸으면 보내지 않고 기존 값 유지)
+    var didEditHolidayPolicy: Bool = false
+    /// 화면 문구: 새로 만들 때 "등록", 개설한 수련을 고칠 때 "수정"
+    var actionWord: String { editingClassId == nil ? "등록" : "수정" }
+}
+
+/// 개설한 수련 목록 3c 더보기 → 수정 / 복사
+enum ClassRegisterPrefillMode {
+    case edit
+    /// 하루수련만 가능. 새 수련으로 등록되므로 scheduleId를 지우고 지난 일정은 제외
+    case copy
 }
 
 // MARK: - Container
@@ -262,11 +277,13 @@ class ClassRegisterContainer: ObservableObject {
             
         case .setRegularHasFixedHolidays(let value):
             objectWillChange.send()
+            state.didEditHolidayPolicy = true
             state.regularHasFixedHolidays = value
             
         case .toggleRegularWeeklyOffWeekday(let weekday):
             guard (1...7).contains(weekday) else { return }
             objectWillChange.send()
+            state.didEditHolidayPolicy = true
             if state.regularWeeklyOffWeekdays.contains(weekday) {
                 state.regularWeeklyOffWeekdays.remove(weekday)
             } else {
@@ -275,6 +292,7 @@ class ClassRegisterContainer: ObservableObject {
             
         case .toggleRegularPublicHolidayOff(let id):
             objectWillChange.send()
+            state.didEditHolidayPolicy = true
             if state.regularPublicHolidayOffIds.contains(id) {
                 state.regularPublicHolidayOffIds.remove(id)
             } else {
@@ -283,6 +301,7 @@ class ClassRegisterContainer: ObservableObject {
             
         case .applyRegularPublicHolidayPresetAll:
             objectWillChange.send()
+            state.didEditHolidayPolicy = true
             state.regularPublicHolidayOffIds = RegularPublicHoliday.allHolidayIds
         }
     }
@@ -400,7 +419,8 @@ class ClassRegisterContainer: ObservableObject {
                         let calWd = cal.component(.weekday, from: date)
                         let appWd = ((calWd - 2 + 7) % 7) + 1
                         return ClassRegisterScheduleItemDto(
-                            scheduleId: sched.scheduleId,
+                            // 수정 모드: 그 요일의 기존 scheduleId (새로 추가한 요일은 nil → 서버가 신규 생성)
+                            scheduleId: sched.regularScheduleIds?[appWd] ?? sched.scheduleId,
                             dates: nil,
                             dayOfWeek: appWd,
                             startTime: sched.startTime.timeString,
@@ -444,7 +464,12 @@ class ClassRegisterContainer: ObservableObject {
 
         // MARK: 정규 전용 — 휴무 정책
         let holidayPolicy: ClassRegisterHolidayPolicyDto? = {
-            guard isRegular, s.regularHasFixedHolidays else { return nil }
+            guard isRegular else { return nil }
+            let isEditing = s.editingClassId != nil
+            guard s.regularHasFixedHolidays else {
+                // "휴무일이 없어요"로 수정: null은 기존 값 유지라 빈 배열로 지움
+                return isEditing ? ClassRegisterHolidayPolicyDto(weeklyOffDays: [], publicHolidays: []) : nil
+            }
             let weeklyOffDays = s.regularWeeklyOffWeekdays.isEmpty ? nil : Array(s.regularWeeklyOffWeekdays).sorted()
             let publicHolidays: [String]? = {
                 guard !s.regularPublicHolidayOffIds.isEmpty else { return nil }
@@ -455,6 +480,9 @@ class ClassRegisterContainer: ObservableObject {
                 return ids.isEmpty ? nil : Array(Set(ids)).sorted()
             }()
 
+            if isEditing {
+                return ClassRegisterHolidayPolicyDto(weeklyOffDays: weeklyOffDays ?? [], publicHolidays: publicHolidays ?? [])
+            }
             guard weeklyOffDays != nil || publicHolidays != nil else { return nil }
             return ClassRegisterHolidayPolicyDto(weeklyOffDays: weeklyOffDays, publicHolidays: publicHolidays)
         }()
@@ -483,9 +511,183 @@ class ClassRegisterContainer: ObservableObject {
                 reservationNote:   s.reservationNotice.nilIfEmpty,
                 refundPolicies:    refundPolicies.isEmpty ? nil : refundPolicies
             ),
-            holidayPolicy: holidayPolicy
+            // 수정 모드: 휴무 정보를 건드리지 않았으면 보내지 않아 기존 값 유지
+            holidayPolicy: (s.editingClassId != nil && !s.didEditHolidayPolicy) ? nil : holidayPolicy
         )
+        if let editingClassId = s.editingClassId {
+            try await APIService.shared.updateClass(classId: editingClassId, body: body)
+            return ClassRegisterResponse(code: 200, status: "success", data: nil)
+        }
         return try await APIService.shared.postRegisterClass(body: body)
+    }
+
+    // MARK: - 개설한 수련 수정·복사: 서버 값으로 등록 화면 상태 채우기
+
+    /// GET /api/leader/classes/{classId}로 받은 수련을 등록 단계 상태로 변환
+    /// - 이미지는 등록 화면이 Data로 그리므로 내려받아 imageUrl과 함께 넣음 (다시 업로드하지 않음)
+    /// - 정규수련은 시간표가 등록된 달마다 다시 조회해 요일별 스케줄로 묶음
+    func prefill(from edit: LeaderClassEditDTO, mode: ClassRegisterPrefillMode) async {
+        let detail = edit.detail
+        let isRegular = detail.type == "R"
+        loadCodeList()
+        loadCenterList()
+
+        var s = state
+        s.selectedClassTypeId = isRegular ? "regular" : "oneDay"
+        s.editingClassId = mode == .edit ? detail.classId : nil
+        s.didEditHolidayPolicy = false
+        s.name = String(detail.name.prefix(22))
+        s.description = String((detail.description ?? "").prefix(3000))
+        s.featureIds = Set(detail.features.map(\.code).prefix(3))
+        s.typeIds = Set(detail.yogaTypes.map(\.code))
+        s.categoryIds = Set(detail.trainingMethods.map(\.code))
+        s.targetIds = Set(detail.targets.map(\.code))
+        s.selectedCenterId = detail.center?.centerId
+
+        // 가격·할인·환불·안내사항
+        if let price = edit.extras.originalPrice ?? detail.price {
+            s.pricePerSession = String(price)
+        }
+        if let rate = detail.policy?.discountRate, rate > 0 {
+            s.isDiscountEnabled = true
+            s.discountRate = String(rate)
+            s.discountStartDate = detail.policy?.discountStartDate.flatMap(Self.apiDateFormatter.date(from:))
+            s.discountEndDate = detail.policy?.discountEndDate.flatMap(Self.apiDateFormatter.date(from:))
+        } else {
+            s.isDiscountEnabled = false
+            s.discountRate = ""
+        }
+        if let refunds = detail.policy?.refundPolicies, !refunds.isEmpty {
+            s.refundRules = s.refundRules.map { row in
+                var updated = row
+                if let match = refunds.first(where: { $0.hoursBeforeClass == row.hoursBefore }) {
+                    updated.percent = match.refundRate
+                }
+                return updated
+            }
+        }
+        s.reservationNotice = detail.policy?.reservationNote ?? ""
+
+        // 휴무 정보 (정규수련, 요가원 단위)
+        if isRegular, let policy = edit.extras.holidayPolicy {
+            let publicHolidays = Set(policy.publicHolidays ?? [])
+            s.regularWeeklyOffWeekdays = Set(policy.weeklyOffDays ?? [])
+            s.regularPublicHolidayOffIds = Set(
+                RegularPublicHoliday.allCases
+                    .filter { !publicHolidays.isDisjoint(with: $0.apiValues) }
+                    .map(\.rawValue)
+            )
+            s.regularHasFixedHolidays = !s.regularWeeklyOffWeekdays.isEmpty || !s.regularPublicHolidayOffIds.isEmpty
+        }
+
+        // 스케줄
+        if isRegular {
+            s.schedules = await regularSchedules(classId: detail.classId, first: edit, mode: mode)
+        } else {
+            s.schedules = onedaySchedules(detail.schedules, mode: mode)
+        }
+
+        // 이미지
+        s.classImages = await downloadImages(detail.images)
+
+        objectWillChange.send()
+        let centers = state.centers
+        state = s
+        if !centers.isEmpty { state.centers = centers }
+    }
+
+    private static let scheduleDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Asia/Seoul")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    private static func localTime(_ string: String?) -> LocalTimeDTO? {
+        guard let parts = string?.split(separator: ":"), parts.count >= 2,
+              let hour = Int(parts[0]), let minute = Int(parts[1]) else { return nil }
+        return LocalTimeDTO(hour: hour, minute: minute)
+    }
+
+    /// 하루수련: 회차 1개 = 날짜 1개. 복사 시 지난 날짜는 빼고 scheduleId를 지움
+    private func onedaySchedules(_ schedules: [ScheduleInfo], mode: ClassRegisterPrefillMode) -> [NewScheduleDTO] {
+        let today = Self.scheduleDateFormatter.string(from: Date())
+        return schedules.compactMap { info -> NewScheduleDTO? in
+            guard let start = Self.localTime(info.startTime), let end = Self.localTime(info.endTime),
+                  let raw = info.specificDate else { return nil }
+            let day = String(raw.prefix(10))
+            if mode == .copy && day < today { return nil }
+            return NewScheduleDTO(
+                scheduleId: mode == .edit ? info.scheduleId : nil,
+                localId: UUID().uuidString,
+                dates: [day],
+                startTime: start,
+                endTime: end,
+                minCapacity: info.minCapacity ?? 0,
+                maxCapacity: info.maxCapacity ?? 0,
+                name: info.content ?? "",
+                instructorNote: info.instructorName ?? ""
+            )
+        }
+    }
+
+    /// 정규수련: 시간표가 있는 달마다 조회해, 같은 시간·이름·정원·강사의 요일을 한 스케줄로 묶음
+    private func regularSchedules(classId: String, first: LeaderClassEditDTO, mode: ClassRegisterPrefillMode) async -> [NewScheduleDTO] {
+        var months = (first.extras.scheduleMonths ?? []).map { ($0.year, $0.month) }
+        let currentKey = (first.extras.scheduleYear, first.extras.scheduleMonth)
+        if months.isEmpty, let y = currentKey.0, let m = currentKey.1 { months = [(y, m)] }
+
+        var result: [NewScheduleDTO] = []
+        for (year, month) in months {
+            let infos: [ScheduleInfo]
+            if year == currentKey.0 && month == currentKey.1 {
+                infos = first.detail.schedules
+            } else {
+                infos = (try? await APIService.shared.getLeaderClassForEdit(classId: classId, year: year, month: month))?.detail.schedules ?? []
+            }
+            let monthKey = String(format: "%04d-%02d", year, month)
+            struct Key: Hashable { let start: String; let end: String; let name: String; let min: Int; let max: Int; let instructor: String }
+            var groups: [Key: Set<Int>] = [:]
+            var idsByKey: [Key: [Int: String]] = [:]
+            var order: [Key] = []
+            for info in infos {
+                guard let weekday = info.dayOfWeek, let start = info.startTime, let end = info.endTime else { continue }
+                let key = Key(start: start, end: end, name: info.content ?? "", min: info.minCapacity ?? 0, max: info.maxCapacity ?? 0, instructor: info.instructorName ?? "")
+                if groups[key] == nil { order.append(key) }
+                groups[key, default: []].insert(weekday)
+                if !info.scheduleId.isEmpty { idsByKey[key, default: [:]][weekday] = info.scheduleId }
+            }
+            for key in order {
+                guard let weekdays = groups[key], let start = Self.localTime(key.start), let end = Self.localTime(key.end) else { continue }
+                var schedule = NewScheduleDTO(
+                    scheduleId: nil,
+                    localId: UUID().uuidString,
+                    dates: RegularScheduleDateHelper.anchorDates(for: weekdays),
+                    startTime: start,
+                    endTime: end,
+                    minCapacity: key.min,
+                    maxCapacity: key.max,
+                    name: key.name,
+                    instructorNote: key.instructor,
+                    practiceMonth: monthKey
+                )
+                // PUT 스펙: 수정 시 상세조회에서 받은 scheduleId를 그대로 전달 (복사는 새로 생성)
+                if mode == .edit { schedule.regularScheduleIds = idsByKey[key] }
+                result.append(schedule)
+            }
+        }
+        return result
+    }
+
+    private func downloadImages(_ urls: [String]) async -> [ClassRegisterImageItem] {
+        var items: [ClassRegisterImageItem] = []
+        for urlString in urls.prefix(20) {
+            guard let url = URL(string: urlString),
+                  let (data, _) = try? await URLSession.shared.data(from: url) else { continue }
+            items.append(ClassRegisterImageItem(id: UUID().uuidString, imageData: data, isLoading: false, imageUrl: urlString))
+        }
+        return items
     }
 
     /// "결과보기" 버튼용: 아직 서버에 등록하지 않은 현재 입력 state를 그대로
