@@ -57,9 +57,9 @@ enum ClassRegisterIntent {
     case setDiscountEnabled(Bool)
     /// 할인률 (%)
     case setDiscountRate(String)
-    /// 할인 적용 기간 시작일 (TODO: 서버 DTO에 필드 추가되면 연동 필요, 현재는 로컬 상태만 저장)
+    /// 할인 적용 기간 시작일 (등록 시 policy.discountStartDate로 전송)
     case setDiscountStartDate(Date?)
-    /// 할인 적용 기간 종료일 (TODO: 서버 DTO에 필드 추가되면 연동 필요, 현재는 로컬 상태만 저장)
+    /// 할인 적용 기간 종료일 (등록 시 policy.discountEndDate로 전송)
     case setDiscountEndDate(Date?)
     /// 환불 기준 행 수정 (피그마 기준 3칸 고정, id로 구분)
     case updateRefundRule(id: String, hoursBefore: Int, percent: Int)
@@ -135,9 +135,9 @@ struct ClassRegisterState: Equatable {
     var isDiscountEnabled: Bool = false
     /// 할인률 (%)
     var discountRate: String = ""
-    /// 할인 적용 기간 시작일 (TODO: 서버 DTO에 필드 추가되면 연동 필요, 현재는 로컬 상태만 저장)
+    /// 할인 적용 기간 시작일 (등록 시 policy.discountStartDate로 전송)
     var discountStartDate: Date? = nil
-    /// 할인 적용 기간 종료일 (TODO: 서버 DTO에 필드 추가되면 연동 필요, 현재는 로컬 상태만 저장)
+    /// 할인 적용 기간 종료일 (등록 시 policy.discountEndDate로 전송)
     var discountEndDate: Date? = nil
     /// 환불 기준 3칸 고정 (수련 시작 N시간 전 N% 환불, 피그마 기준 default 24h/0%, 48h/50%, 72h/100%)
     var refundRules: [RefundRuleRow] = [
