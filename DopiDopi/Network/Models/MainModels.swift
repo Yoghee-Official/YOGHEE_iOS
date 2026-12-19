@@ -79,7 +79,8 @@ struct ClassDTO: Codable, Equatable {
 }
 
 struct CenterDTO: Codable, Equatable {
-    let classId: String
+    /// 이동할 정규수련 ID. 개설된 정규수련이 없는 요가원은 서버가 내려주지 않음
+    let classId: String?
     let centerId: String
     let address: String
     let name: String
@@ -89,7 +90,7 @@ struct CenterDTO: Codable, Equatable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        classId      = try c.decode(String.self,  forKey: .classId)
+        classId      = try c.decodeIfPresent(String.self, forKey: .classId)
         centerId     = try c.decode(String.self,  forKey: .centerId)
         address      = try c.decode(String.self,  forKey: .address)
         name         = try c.decode(String.self,  forKey: .name)
