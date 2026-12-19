@@ -179,6 +179,9 @@ struct MasterInfo: Codable {
 struct PolicyInfo: Codable {
     let discountPrice: Int?
     let discountRate: Int?
+    /// 지도자 수정용 할인 시작일·종료일 (yyyy-MM-dd). 일반 상세 조회에서는 내려오지 않음
+    var discountStartDate: String? = nil
+    var discountEndDate: String? = nil
     let reservationNote: String?
     let refundPolicies: [RefundInfo]
 }
@@ -189,20 +192,20 @@ struct RefundInfo: Codable {
 }
 
 // MARK: - Review List
-struct ReviewPageResponse: Codable {
+struct ReviewListResponse: Codable {
     let code: Int
     let status: String
-    let data: ReviewPageDTO
+    let data: ReviewListDTO
 }
 
-struct ReviewPageDTO: Codable {
-    let reviews: [YogaReviewDTO]
-    let page: Int
-    /// 현재 탭 기준 전체 페이지 수
-    let totalPages: Int
-    /// 총 수련 기록 수 (RV_MO_1 2b). 나만 보기·지도자만 보기 기록도 포함
+/// PN_MO_1 수련 기록 목록. 세 목록 모두 최신순이며 페이지 없이 전부 내려옴
+struct ReviewListDTO: Codable, Equatable {
+    /// 총 수련 기록 수 (전체 공개 기록만)
     let totalCount: Int
-    /// 현재 탭에서 조회자가 볼 수 있는 기록 수
-    let tabCount: Int?
-    let hasNext: Bool
+    /// 전체 공개 기록
+    let all: [YogaReviewDTO]
+    /// 이 수련에 내가 쓴 기록 전부. 비로그인이면 빈 배열
+    let my: [YogaReviewDTO]
+    /// 지도자만 보기 기록. 조회자가 이 수련의 지도자가 아니면 필드가 없음
+    let leader: [YogaReviewDTO]?
 }

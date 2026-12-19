@@ -9,6 +9,8 @@ import KakaoMapsSDK
 /// 7a 지도 / 7b 상세 위치 모듈
 struct LocationModuleView: View {
     let detail: YogaClassDetailDTO
+    /// 7a 지도 탭 → 수련 장소 지도(MP_MO_1)
+    var onMapTap: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -27,6 +29,12 @@ struct LocationModuleView: View {
                 )
                 .frame(height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                // 미리보기 지도는 제스처 대신 탭으로 전체 지도(MP_MO_1)를 연다
+                .overlay {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: onMapTap)
+                }
             } else {
                 mapPlaceholder
             }
@@ -76,9 +84,9 @@ struct LocationModuleView: View {
     }
 }
 
-// MARK: - 카카오맵 UIViewControllerRepresentable
+// MARK: - 카카오맵 UIViewControllerRepresentable (수련 상세 7a, 수련 장소 지도 MP_MO_1 공용)
 
-private struct KakaoMapRepresentable: UIViewControllerRepresentable {
+struct KakaoMapRepresentable: UIViewControllerRepresentable {
     let latitude: Double
     let longitude: Double
     let placeName: String
@@ -92,7 +100,7 @@ private struct KakaoMapRepresentable: UIViewControllerRepresentable {
 
 // MARK: - KakaoMapHostViewController
 
-private final class KakaoMapHostViewController: UIViewController, MapControllerDelegate {
+final class KakaoMapHostViewController: UIViewController, MapControllerDelegate {
     private let latitude: Double
     private let longitude: Double
     private let placeName: String

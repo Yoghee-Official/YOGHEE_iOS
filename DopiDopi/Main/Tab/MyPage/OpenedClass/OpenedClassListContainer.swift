@@ -30,6 +30,17 @@ enum OpenedClassListIntent {
     case dismissDelete
     case confirmDelete
     case dismissAlert
+    /// 공지 팝업 닫기 / 전송 완료
+    case closeNotice
+    case noticeSent
+    /// 수정·복사 화면에서 돌아옴
+    case clearEditTarget
+}
+
+/// 3c 수정 / 복사 대상
+struct OpenedClassEditTarget: Equatable, Hashable {
+    let classId: String
+    let isCopy: Bool
 }
 
 // MARK: - State
@@ -54,6 +65,10 @@ struct OpenedClassListState: Equatable {
     var isDeleting: Bool = false
     /// 삭제 실패 등 안내 팝업 문구
     var alertMessage: String? = nil
+    /// OC_MO_1_popup 공지 전송 대상 수련
+    var noticeTarget: LeaderClassDTO? = nil
+    /// 3c 수정 / 복사 → 수련 등록 화면
+    var editTarget: OpenedClassEditTarget? = nil
 }
 
 // MARK: - Container
@@ -85,15 +100,27 @@ class OpenedClassListContainer: ObservableObject {
             applyFilters()
         case .sendNotice(let item):
             state.moreMenuClassId = nil
-            print("📢 [개설한 수련 목록] 공지사항 보내기 클릭 - TODO: 공지 팝업 (classId: \(item.classId))")
+            state.noticeTarget = item
+        case .closeNotice:
+            state.noticeTarget = nil
+        case .noticeSent:
+            state.noticeTarget = nil
+            state.alertMessage = "공지사항을 전송했어요."
         case .toggleMoreMenu(let classId):
             state.moreMenuClassId = state.moreMenuClassId == classId ? nil : classId
         case .edit(let item):
             state.moreMenuClassId = nil
-            print("✏️ [개설한 수련 목록] 수정 클릭 - TODO: 수련 수정 화면 이동 (classId: \(item.classId))")
+            state.editTarget = OpenedClassEditTarget(classId: item.classId, isCopy: false)
         case .copy(let item):
             state.moreMenuClassId = nil
-            print("📄 [개설한 수련 목록] 복사 클릭 - TODO: 수련 정보 복사 후 수련 등록 화면 이동 (classId: \(item.classId))")
+            // 정규 수련은 복사 불가능 (SB OC_MO_1 3c)
+            if item.isRegular {
+                state.alertMessage = "정규 수련은 복사할 수 없어요."
+            } else {
+                state.editTarget = OpenedClassEditTarget(classId: item.classId, isCopy: true)
+            }
+        case .clearEditTarget:
+            state.editTarget = nil
         case .requestDelete(let item):
             state.moreMenuClassId = nil
             state.pendingDelete = item

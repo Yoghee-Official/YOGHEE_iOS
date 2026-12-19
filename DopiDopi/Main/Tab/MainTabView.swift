@@ -46,6 +46,10 @@ struct MainTabView: View {
             }
             .animation(.easeInOut(duration: 0.25), value: shouldShowTabBar)
         }
+        // 탭바가 숨겨진 채로 다른 탭에 들어가지 않도록 탭이 바뀌면 다시 노출
+        .onChange(of: selectedTab) { _, _ in
+            isTabBarHiddenByScroll = false
+        }
         // 페이지 연결 오류(ER_MO_2) 등에서 홈으로 돌아갈 때 사용
         .environment(\.navigateToHome, {
             homeNavigationPath = NavigationPath()
@@ -108,6 +112,7 @@ struct MainTabView: View {
         
         MyPageTabView(
             navigationPath: $mypageNavigationPath,
+            isTabBarHidden: $isTabBarHiddenByScroll,
             isSelected: selectedTab == .mypage,
             onNavigateToHome: {
                 selectedTab = .home
@@ -127,9 +132,11 @@ struct FloatingTabBar: View {
     @Binding var selectedTab: TabItem
     
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 5) {
             ForEach(TabItem.allCases, id: \.self) { tab in
                 TabBarItem(tab: tab, isSelected: selectedTab == tab) {
+                    // SB "하단 탭바" 공통: 클릭 시 햅틱
+                    UISelectionFeedbackGenerator().selectionChanged()
                     selectedTab = tab
                     #if DEBUG
                     print("\(tab.title) 탭 클릭됨")
@@ -138,11 +145,10 @@ struct FloatingTabBar: View {
             }
         }
         .padding(.horizontal, 23)
-        .padding(.vertical, 0)
+        .frame(height: 68)
         .background(
             RoundedRectangle(cornerRadius: 100)
                 .fill(Color.white)
-                .frame(height: 68)
                 .shadow(color: .black.opacity(0.2), radius: 5, x: 0, y: 4)
         )
     }
@@ -158,22 +164,25 @@ enum TabItem: CaseIterable {
     
     var title: String {
         switch self {
-        case .home: return "Home"
-        case .content: return "Content"
-        case .explore: return "Explore"
-        case .teatime: return "Tea time"
-        case .mypage: return "My page"
+        case .home: return "홈"
+        case .content: return "컨텐츠"
+        case .explore: return "탐색"
+        case .teatime: return "티타임"
+        case .mypage: return "마이페이지"
         }
     }
     
-    var icon: String {
+    /// 탭 아이콘 에셋 이름 (선택: 검정 채움 "…Fill" / 미선택: 회색)
+    func iconName(isSelected: Bool) -> String {
+        let name: String
         switch self {
-        case .home: return "house.fill"
-        case .content: return "eye.fill"
-        case .explore: return "location.fill"
-        case .teatime: return "message.fill"
-        case .mypage: return "person.fill"
+        case .home: name = "TabHome"
+        case .content: name = "TabContent"
+        case .explore: name = "TabExplore"
+        case .teatime: name = "TabTeaTime"
+        case .mypage: name = "TabMyPage"
         }
+        return isSelected ? name + "Fill" : name
     }
 }
 
@@ -185,19 +194,24 @@ struct TabBarItem: View {
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: tab.icon)
-                    .pretendardFont(.medium, size: 20)
-                    .foregroundColor(isSelected ? .black : .gray.opacity(0.6))
+            // 아이콘 에셋은 그림자와 위아래 위치까지 포함한 40x32 크기로, 탭바 상단에서 10pt 아래에 놓인다
+            VStack(spacing: 2) {
+                Image(tab.iconName(isSelected: isSelected))
+                    .accessibilityHidden(true)
                 
                 Text(tab.title)
-                    .pretendardFont(.medium, size: 11)
+                    .pretendardFont(isSelected ? .semiBold : .medium, size: 10)
+                    .tracking(-0.408)
                     .foregroundColor(.black)
+                    .lineLimit(1)
+                    .frame(height: 12)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.top, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

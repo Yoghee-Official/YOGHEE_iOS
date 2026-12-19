@@ -14,6 +14,7 @@ struct CategoryMainView: View {
     let categories: [CategoryDTO]
     
     @StateObject private var container = CategoryMainContainer()
+    @ObservedObject private var authManager = AuthManager.shared
     @Environment(\.dismiss) private var dismiss
     
     init(categoryId: String, categoryName: String, categoryType: ClassType, categories: [CategoryDTO]) {
@@ -29,11 +30,6 @@ struct CategoryMainView: View {
                 // 카테고리 탭
                 categoryTabsView
                     .padding(.top, 16)
-                    .padding(.bottom, 16)
-                
-                // 요기클럽 할인 배너
-                YogheeClubDiscountBanner()
-                    .padding(.horizontal, 16)
                     .padding(.bottom, 16)
                 
                 // 필터 버튼
@@ -99,6 +95,28 @@ struct CategoryMainView: View {
             .background(Color.SandBeige)
         }
         .customNavigationBar(title: navigationTitle)
+        // CT_MO_1, RG_MO_1 수련 탭 → 수련 상세
+        .navigationDestination(isPresented: Binding(
+            get: { container.state.selectedClassId != nil },
+            set: { if !$0 { container.handleIntent(.clearSelectedClass) } }
+        )) {
+            if let classId = container.state.selectedClassId {
+                ClassDetailView(classId: classId)
+            }
+        }
+        // CT_MO_1 2b 비로그인 찜 → 로그인
+        .sheet(isPresented: Binding(
+            get: { container.state.showLoginSheet },
+            set: { if !$0 { container.handleIntent(.dismissLogin) } }
+        )) {
+            LoginView()
+        }
+        // 로그인하면 창을 닫고, 내 찜 여부가 반영된 목록으로 다시 불러옴
+        .onChange(of: authManager.isAuthenticated) { _, isAuthenticated in
+            guard isAuthenticated, container.state.showLoginSheet else { return }
+            container.handleIntent(.dismissLogin)
+            container.handleIntent(.refresh)
+        }
         .onAppear {
             container.handleIntent(.initialize(categoryId: categoryId, classType: classType))
         }

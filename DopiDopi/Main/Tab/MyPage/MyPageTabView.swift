@@ -12,6 +12,7 @@ struct MyPageTabView: View {
     @StateObject private var container = MyPageTabContainer()
     @ObservedObject private var authManager = AuthManager.shared
     @Binding var navigationPath: NavigationPath
+    @Binding var isTabBarHidden: Bool
     let isSelected: Bool  // 탭이 선택되었는지 여부
     var onNavigateToHome: (() -> Void)? = nil  // 홈으로 이동하는 클로저
     
@@ -53,6 +54,16 @@ struct MyPageTabView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // 홈 탭과 동일: 아래로 스크롤하면 탭바를 숨기고, 위로 스크롤하면 다시 노출
+                    .onScrollGeometryChange(for: ScrollPosition.self) { geometry in
+                        ScrollPosition(
+                            offset: geometry.contentOffset.y + geometry.contentInsets.top,
+                            // containerSize는 상하 inset이 이미 빠진 높이
+                            maxOffset: geometry.contentSize.height - geometry.containerSize.height
+                        )
+                    } action: { oldValue, newValue in
+                        updateTabBar(from: oldValue, to: newValue)
+                    }
                     .introspect(.scrollView, on: .iOS(.v18)) { scrollView in
                         scrollView.bounces = false
                     }
@@ -117,6 +128,16 @@ struct MyPageTabView: View {
                     InquiryView()
                 case .memberLookup:
                     MemberLookupView()
+                case .performance:
+                    LeaderPerformanceView()
+                case .leaderIntroduction:
+                    LeaderIntroductionView(
+                        introduction: container.state.myPageData?.leaderProfile?.introduction,
+                        career: container.state.myPageData?.leaderProfile?.career,
+                        histories: container.state.myPageData?.leaderProfile?.histories ?? [],
+                        practicePhotos: container.state.myPageData?.leaderProfile?.practicePhotos ?? [],
+                        onSaved: { container.handleIntent(.loadMyPageData) }
+                    )
                 }
             }
             .onChange(of: container.state.navigationDestination) { _, newValue in
@@ -156,12 +177,27 @@ struct MyPageTabView: View {
                 currentProfileImage: container.state.myPageData?.userProfile?.profileImage,
                 onApply: { selectedImage in
                     if let image = selectedImage {
-                        print("✅ 선택된 이미지: \(image.size)")
-                        // TODO: 서버에 이미지 업로드 API 호출
-                        // TODO: 업로드 성공 후 프로필 데이터 새로고침
+                        container.handleIntent(.updateProfileImage(image))
                     }
                 }
             )
+        }
+        .alert(
+            container.profileImageErrorMessage ?? "",
+            isPresented: Binding(
+                get: { container.profileImageErrorMessage != nil },
+                set: { if !$0 { container.profileImageErrorMessage = nil } }
+            )
+        ) {
+            Button("확인", role: .cancel) {}
+        }
+        .overlay {
+            if container.isUploadingProfileImage {
+                ZStack {
+                    Color.black.opacity(0.2).ignoresSafeArea()
+                    LoadingView()
+                }
+            }
         }
         .overlay {
             // 지도자 토글 새로 진입 + 미인증 상태일 때 노출 (피그마 698-20054)
@@ -180,6 +216,35 @@ struct MyPageTabView: View {
                     }
                 )
             }
+        }
+    }
+}
+
+// MARK: - 스크롤에 따른 탭바 노출
+extension MyPageTabView {
+    /// offset: 맨 위에서 아래로 스크롤한 거리, maxOffset: 스크롤할 수 있는 최대 거리
+    private struct ScrollPosition: Equatable {
+        let offset: CGFloat
+        let maxOffset: CGFloat
+    }
+
+    private func updateTabBar(from oldValue: ScrollPosition, to newValue: ScrollPosition) {
+        guard isSelected else { return }
+
+        // 맨 위 (스크롤할 내용이 없거나 로딩으로 화면이 바뀐 경우 포함)
+        if newValue.offset <= 1 {
+            isTabBarHidden = false
+            return
+        }
+        // 맨 아래 근처에서는 마지막 항목을 가리지 않도록 숨김 (홈 탭과 같은 80pt)
+        if newValue.offset >= newValue.maxOffset - 80 {
+            isTabBarHidden = true
+            return
+        }
+
+        let delta = newValue.offset - oldValue.offset
+        if abs(delta) > 0.5 {
+            isTabBarHidden = delta > 0
         }
     }
 }
@@ -253,6 +318,9 @@ struct MyPageSectionView: View {
                         onCategoryTap: {
                             // TODO: 지도자 카테고리 분석 화면 이동
                             print("지도자 카테고리 분석 클릭")
+                        },
+                        onIntroductionEditTap: {
+                            container.handleIntent(.openLeaderIntroduction)
                         }
                     )
                 }
@@ -311,5 +379,5 @@ struct MyPageSectionView: View {
 }
 
 #Preview {
-    MyPageTabView(navigationPath: .constant(NavigationPath()), isSelected: false, onNavigateToHome: nil)
+    MyPageTabView(navigationPath: .constant(NavigationPath()), isTabBarHidden: .constant(false), isSelected: false, onNavigateToHome: nil)
 }

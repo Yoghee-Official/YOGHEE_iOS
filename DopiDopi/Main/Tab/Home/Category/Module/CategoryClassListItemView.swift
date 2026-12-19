@@ -28,10 +28,6 @@ struct CategoryClassListItemView: View {
         ZStack(alignment: .topLeading) {
             imageSlider
             
-            if categoryClass.isYogheeClub {
-                clubBadge
-            }
-            
             if categoryClass.images.count > 1 {
                 pageIndicator
             }
@@ -64,17 +60,6 @@ struct CategoryClassListItemView: View {
         .frame(maxWidth: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .onTapGesture(perform: onTap)
-    }
-    
-    private var clubBadge: some View {
-        Text("CLUB")
-            .pretendardFont(.bold, size: 12)
-            .foregroundColor(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Color.MindOrange)
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .offset(x: 16, y: 173.ratio())
     }
     
     private var pageIndicator: some View {
@@ -173,8 +158,8 @@ struct CategoryClassListItemView: View {
                         .padding(.horizontal, 4)
                 }
             } else {
-                if categoryClass.discount > 0 || categoryClass.clubDiscount > 0 {
-                    discountView
+                if let rate = categoryClass.discountRate, rate > 0 {
+                    discountView(rate: rate)
                 }
 
                 if let price = categoryClass.price {
@@ -187,20 +172,10 @@ struct CategoryClassListItemView: View {
         }
     }
     
-    private var discountView: some View {
-        HStack(spacing: 2) {
-            if categoryClass.discount > 0 {
-                Text("\(categoryClass.discount)%")
-                    .discountTextStyle()
-            }
-            if categoryClass.clubDiscount > 0 {
-                Text("+")
-                    .discountTextStyle()
-                Text("\(categoryClass.clubDiscount)%")
-                    .discountTextStyle()
-            }
-        }
-        .padding(.horizontal, 4)
+    private func discountView(rate: Int) -> some View {
+        Text("\(rate)%")
+            .discountTextStyle()
+            .padding(.horizontal, 4)
     }
 }
 

@@ -16,6 +16,9 @@ enum CategoryMainIntent {
     case selectClass(String)
     case toggleFavorite(classId: String)
     case toggleFilterSheet
+    /// 수련 상세에서 돌아옴
+    case clearSelectedClass
+    case dismissLogin
     /// 당겨서 새로고침 - 기존 목록을 유지한 채 다시 불러옴
     case refresh
 }
@@ -31,25 +34,28 @@ struct CategoryMainState: Equatable {
     /// 목록 로드 실패 시 노출할 연결 오류 화면 (404 CATEGORY_NOT_FOUND → 페이지 연결 오류)
     var connectionError: ConnectionErrorKind?
     var showFilterSheet: Bool = false
+    /// 수련 상세(ClassDetail)로 이동할 classId
+    var selectedClassId: String? = nil
+    /// 비로그인 상태에서 찜을 누르면 로그인 화면 노출
+    var showLoginSheet: Bool = false
 }
 
 // MARK: - Filter Option
 enum FilterOption: String, CaseIterable {
     case recommended = "추천순"
     case favorites = "찜순"
-    case reviews = "리뷰순"
+    /// 서버 sort=review: 전체 공개 수련 기록이 많은 순
+    case reviews = "기록 많은 순"
     case priceHigh = "높은 금액 순"
     case priceLow = "낮은 금액 순"
-    case yogheeClubOnly = "요기클럽 전용"
 
-    var apiValue: String? {
+    var apiValue: String {
         switch self {
         case .recommended: return "recommend"
         case .favorites: return "favorite"
         case .reviews: return "review"
         case .priceHigh: return "expensive"
         case .priceLow: return "cheap"
-        case .yogheeClubOnly: return nil
         }
     }
 }
@@ -76,20 +82,29 @@ class CategoryMainContainer: ObservableObject {
             loadClasses(categoryId: state.selectedCategoryId, sort: filter.apiValue)
             
         case .selectClass(let classId):
-            print("클래스로 이동")
-            // TODO: 추후 클래스 상세 화면으로 네비게이션
+            state.selectedClassId = classId
+
+        case .clearSelectedClass:
+            state.selectedClassId = nil
             
+        case .dismissLogin:
+            state.showLoginSheet = false
+
         case .toggleFavorite(let classId):
-            // 불변 업데이트: map으로 새 배열 생성
-            state.classes = state.classes.map { item in
-                var updated = item
-                if updated.classId == classId {
-                    updated.isFavorite.toggle()
-                    print("찜하기 토글: \(classId), 현재 상태: \(updated.isFavorite)")
-                }
-                return updated
+            guard AuthManager.shared.isAuthenticated else {
+                state.showLoginSheet = true
+                return
             }
-            // TODO: 추후 API 호출로 찜하기 상태 동기화
+            // 먼저 화면에 반영하고, 서버 요청(POST /api/class/favorite)이 실패하면 원복
+            toggleFavoriteLocally(classId: classId)
+            Task {
+                do {
+                    try await APIService.shared.toggleClassFavorite(classId: classId)
+                } catch {
+                    self.toggleFavoriteLocally(classId: classId)
+                    print("❌ 카테고리 수련 찜 처리 실패: \(error)")
+                }
+            }
             
         case .toggleFilterSheet:
             state.showFilterSheet.toggle()
@@ -100,6 +115,17 @@ class CategoryMainContainer: ObservableObject {
         }
     }
     
+    /// 찜 여부·찜 수를 화면에서 바로 뒤집음 (불변 업데이트)
+    private func toggleFavoriteLocally(classId: String) {
+        state.classes = state.classes.map { item in
+            guard item.classId == classId else { return item }
+            var updated = item
+            updated.isFavorite.toggle()
+            updated.favoriteCount = max(0, updated.favoriteCount + (updated.isFavorite ? 1 : -1))
+            return updated
+        }
+    }
+
     private func loadClasses(categoryId: String, sort: String?, isRefresh: Bool = false) {
         if isRefresh {
             state.isRefreshing = true

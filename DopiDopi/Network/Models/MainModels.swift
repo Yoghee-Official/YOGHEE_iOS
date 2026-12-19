@@ -79,7 +79,8 @@ struct ClassDTO: Codable, Equatable {
 }
 
 struct CenterDTO: Codable, Equatable {
-    let classId: String
+    /// 이동할 정규수련 ID. 개설된 정규수련이 없는 요가원은 서버가 내려주지 않음
+    let classId: String?
     let centerId: String
     let address: String
     let name: String
@@ -89,8 +90,7 @@ struct CenterDTO: Codable, Equatable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        // TODO: 서버 배포 후 fallback 제거
-        classId      = try c.decodeIfPresent(String.self, forKey: .classId) ?? "0da375aa-aa54-47ec-aa8c-cac0c0690b1e"
+        classId      = try c.decodeIfPresent(String.self, forKey: .classId)
         centerId     = try c.decode(String.self,  forKey: .centerId)
         address      = try c.decode(String.self,  forKey: .address)
         name         = try c.decode(String.self,  forKey: .name)
@@ -110,7 +110,7 @@ struct YogaReviewDTO: Codable, Equatable {
     let content: String?
     let rating: Double?
     let createdAt: String?
-    /// 공개 범위 (PUBLIC: 전체 공개 / PRIVATE: 나만 보기 / INSTRUCTOR: 지도자만 보기)
+    /// 공개 범위 (PUBLIC: 전체 공개 / PRIVATE: 나만 보기 / LEADER(이전 값 INSTRUCTOR): 지도자만 보기)
     var visibility: String? = nil
     /// 공개 범위 문구 (수련 기록 카드 태그)
     var visibilityLabel: String? = nil

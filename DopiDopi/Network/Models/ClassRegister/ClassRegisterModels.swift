@@ -432,6 +432,10 @@ struct NewScheduleDTO: Codable, Equatable, Identifiable {
     /// 등록 시 `ClassRegisterContainer.registerClass()`에서 연/월로 분리되어
     /// `ClassRegisterMonthlyScheduleDto`(서버 스펙: MonthlyScheduleDto, 2026-09-20 배포)로 변환·전송된다.
     var practiceMonth: String?
+    /// [Regular 전용, 수정 모드] 요일(1=월~7=일) → 서버 scheduleId. UI 전용, Codable/API에는 포함하지 않음.
+    /// 정규수련은 서버에 요일마다 스케줄이 따로 있고, 앱은 같은 시간대 요일을 한 묶음으로 보여주므로
+    /// 수정 시 각 요일의 기존 scheduleId를 여기 보관했다가 monthlySchedules 변환 때 돌려보낸다
+    var regularScheduleIds: [Int: String]? = nil
 
     var id: String { scheduleId ?? localId ?? "\(name)-\(dates.joined())-\(startTime.timeString)" }
 

@@ -12,6 +12,7 @@ struct ExploreTabView: View {
     let onBackTapped: () -> Void
     @StateObject private var container = ExploreTabContainer()
     @StateObject private var locationManager = ExploreLocationManager()
+    @ObservedObject private var authManager = AuthManager.shared
     /// 검색바 입력 텍스트 — 검색 후에도 유지
     @State private var inputKeyword: String = ""
     @State private var showsFilterLayer = false
@@ -61,6 +62,17 @@ struct ExploreTabView: View {
                     container.handleIntent(.applyFilter(filter))
                 }
             )
+        }
+        // SR_MO_1 4a 비로그인 찜 → 로그인
+        .sheet(isPresented: Binding(
+            get: { container.state.showLoginSheet },
+            set: { if !$0 { container.handleIntent(.dismissLogin) } }
+        )) {
+            LoginView()
+        }
+        .onChange(of: authManager.isAuthenticated) { _, isAuthenticated in
+            guard isAuthenticated, container.state.showLoginSheet else { return }
+            container.handleIntent(.loginCompleted)
         }
         .onAppear {
             locationManager.requestAuthorizationIfNeeded()
