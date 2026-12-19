@@ -54,6 +54,8 @@ enum MyPageTabIntent {
     
     // UserProfileModule 액션
     case editProfile
+    /// AB_MO_1/CM_MO_1에서 고른 사진을 프로필 이미지로 업로드
+    case updateProfileImage(UIImage)
     case openSettings
     case openNotifications
     case viewLevelInfo
@@ -114,6 +116,10 @@ class MyPageTabContainer: ObservableObject {
     @Published var showLoginSheet: Bool = false  // LoginView Sheet 표시용 (public)
     /// 지도자 토글 진입 시, 아직 지도자 인증(자격증 등록)을 받지 않은 사용자에게 노출하는 안내 팝업 (피그마 Alert_18)
     @Published var showLicensePrompt: Bool = false
+    /// 프로필 사진 업로드 중 (프로필 이미지 위 로딩 표시)
+    @Published var isUploadingProfileImage: Bool = false
+    /// 프로필 사진 업로드 실패 안내
+    @Published var profileImageErrorMessage: String? = nil
     
     init() {
         // init에서는 로그인 체크하지 않음
@@ -140,6 +146,9 @@ class MyPageTabContainer: ObservableObject {
         case .editProfile:
             log("프로필 편집 클릭")
             showProfileEditSheet = true
+
+        case .updateProfileImage(let image):
+            updateProfileImage(image)
             
         case .openSettings:
             log("앱 설정 클릭")
@@ -339,6 +348,24 @@ class MyPageTabContainer: ObservableObject {
     
     /// - Parameter checkInstructorCertification: true면 로딩 완료 후 지도자 인증 여부(leaderProfile.certificate)를 확인해
     ///   미인증 상태일 경우 지도자 인증 안내 팝업(showLicensePrompt)을 띄운다. 지도자 토글에 "새로 진입"할 때만 true로 넘긴다.
+    /// 프로필 사진 변경: presign(type=profile) → PUT 업로드 → POST /api/my/profile → 마이페이지 다시 조회
+    private func updateProfileImage(_ image: UIImage) {
+        guard !isUploadingProfileImage else { return }
+        isUploadingProfileImage = true
+        Task { @MainActor in
+            do {
+                let imageUrl = try await APIService.shared.uploadImage(image, type: "profile", maxPixel: 1080)
+                try await APIService.shared.updateProfileImage(imageUrl: imageUrl)
+                isUploadingProfileImage = false
+                loadMyPageData()
+            } catch {
+                log("❌ 프로필 사진 변경 실패: \(error)")
+                isUploadingProfileImage = false
+                profileImageErrorMessage = "프로필 사진을 변경하지 못했어요. 다시 시도해 주세요."
+            }
+        }
+    }
+
     private func loadMyPageData(checkInstructorCertification: Bool = false) {
         state.isLoading = true
         state.connectionError = nil

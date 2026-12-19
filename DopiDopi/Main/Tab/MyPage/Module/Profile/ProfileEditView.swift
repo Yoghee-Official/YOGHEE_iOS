@@ -18,6 +18,8 @@ struct ProfileEditView: View {
     
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
+    /// 3b 라디오 버튼이 선택된 최근 사진 (카메라로 찍은 사진이면 nil)
+    @State private var selectedAssetId: String?
     @State private var showCamera = false
     @State private var recentPhotos: [PHAsset] = []
     @State private var photoImages: [String: UIImage] = [:] // asset identifier -> UIImage
@@ -28,6 +30,8 @@ struct ProfileEditView: View {
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
+    /// 두 손가락 확대 중에는 드래그 이동을 무시
+    @State private var isZooming = false
     
     var body: some View {
         VStack(spacing: 0) {
@@ -37,8 +41,7 @@ struct ProfileEditView: View {
             
             // 미리보기 영역
             previewSection
-                .frame(height: 375)
-                .contentShape(Rectangle())
+                .frame(height: previewSide)
             
             // 최근항목
             recentPhotosSection
@@ -48,7 +51,7 @@ struct ProfileEditView: View {
 //            showCamera = false
         }) {
             CameraView { image in
-                selectedImage = image
+                select(image: image, assetId: nil)
             }
         }
         .onAppear {
@@ -58,7 +61,7 @@ struct ProfileEditView: View {
             Task {
                 if let data = try? await newItem?.loadTransferable(type: Data.self),
                    let uiImage = UIImage(data: data) {
-                    selectedImage = uiImage
+                    select(image: uiImage, assetId: nil)
                 }
             }
         }
@@ -87,145 +90,144 @@ struct ProfileEditView: View {
             
             Spacer()
             
-            // 적용 버튼
+            // 1b 적용: 미리보기(2a)에 보이는 정방형 영역을 잘라 적용, 선택된 사진 없으면 비활성화
             Button(action: {
-                onApply(selectedImage)
+                guard let selectedImage else { return }
+                onApply(croppedSquareImage(from: selectedImage) ?? selectedImage)
                 dismiss()
             }) {
                 Text("적용")
                     .pretendardFont(.medium, size: 12)
-                    .foregroundColor(.MindOrange)
+                    .foregroundColor(selectedImage == nil ? .Info : .MindOrange)
                     .tracking(-0.408)
             }
+            .disabled(selectedImage == nil)
         }
         .padding(.horizontal, 16)
         .frame(height: 80)
         .frame(maxWidth: .infinity)
     }
     
-    // MARK: - Preview Section
+    // MARK: - Preview Section (2a)
+
+    /// 미리보기 한 변 (정방형 고정 영역)
+    private let previewSide: CGFloat = 375
+    private let maxScale: CGFloat = 4
+
+    /// 사진은 원본 비율 그대로 두고 정방형 영역 안에서 드래그·확대해 위치를 맞춤.
+    /// 원형은 프로필에 이렇게 보인다는 안내용이며, 원 바깥만 흐리게 덮음
     private var previewSection: some View {
         ZStack {
-            // 선택된 이미지 또는 현재 프로필 이미지
-            if let selectedImage = selectedImage {
-                Image(uiImage: selectedImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 375, height: 375)
-//                    .scaleEffect(scale)
-                    .offset(offset)
-//                    .clipShape(Circle())
-            } else if let currentProfileImage = currentProfileImage,
-                      let url = URL(string: currentProfileImage) {
+            if let selectedImage {
+                positionedImage(selectedImage)
+            } else if let currentProfileImage, let url = URL(string: currentProfileImage) {
                 AsyncImage(url: url) { image in
                     image
                         .resizable()
                         .scaledToFill()
-//                        .scaleEffect(scale)
-                        .offset(offset)
                 } placeholder: {
                     Image("HeaderLogo")
                         .resizable()
                         .scaledToFit()
                 }
-                .frame(width: 375, height: 375)
-//                .scaleEffect(scale)
-                .offset(offset)
-//                .clipShape(Circle())
+                .frame(width: previewSide, height: previewSide)
             } else {
                 Image("HeaderLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 375, height: 375)
-                    
-                    .offset(offset)
-//                    .clipShape(Circle())
+                    .frame(width: previewSide, height: previewSide)
             }
         }
-        .scaleEffect(scale)
-        .frame(width: 375, height: 375)
-        .clipped() // 프레임 밖을 잘라내기
-//        .clipShape(Circle()) // Circle 형태로 클리핑
-        .gesture(
-            SimultaneousGesture(
-                // 핀치 줌 제스처
-                MagnificationGesture()
-                    .onChanged { value in
-                        let delta = value / lastScale
-                        lastScale = value
-                        scale = scale * delta
-                        // 최소/최대 줌 제한
-                        scale = min(max(scale, 1.0), 4.0)
-                        
-                        // 줌 아웃 중일 때 offset을 점진적으로 중앙으로 이동
-                        if scale <= 1.0 && lastOffset != .zero {
-                            // scale이 1.0에 가까워질수록 offset을 0에 가깝게
-                            let progress = 1.0 - scale // scale이 1.0이면 progress는 0
-                            offset = CGSize(
-                                width: lastOffset.width * progress,
-                                height: lastOffset.height * progress
-                            )
-                        }
-                    }
-                    .onEnded { _ in
-                        lastScale = 1.0
-                        
-                        // 줌 아웃 완료 시 원래 위치로 복귀
-                        if scale <= 1.0 {
-                            withAnimation {
-                                scale = 1.0
-                                offset = .zero
-                                lastOffset = .zero
-                            }
-                        } else {
-                            // 줌 인 상태 유지 시, offset 범위 제한 및 저장
-                            let frameSize: CGFloat = 375
-                            let maxOffset = (frameSize * scale - frameSize) / 2
-                            offset = CGSize(
-                                width: min(max(offset.width, -maxOffset), maxOffset),
-                                height: min(max(offset.height, -maxOffset), maxOffset)
-                            )
-                            lastOffset = offset
-                        }
-                    },
-                // 드래그 제스처 (줌된 상태에서만)
-                DragGesture()
-                    .onChanged { value in
-                        if scale > 1.0 {
-                            let frameSize: CGFloat = 375
-                            // 이미지가 scale만큼 확대되었을 때, 프레임 밖으로 나갈 수 있는 최대 거리
-                            let maxOffset = (frameSize * scale - frameSize) / 2
-                            
-                            let newOffset = CGSize(
-                                width: lastOffset.width + value.translation.width,
-                                height: lastOffset.height + value.translation.height
-                            )
-                            
-                            // offset 범위 제한 (이미지가 프레임 밖으로 나가지 않도록)
-                            offset = CGSize(
-                                width: min(max(newOffset.width, -maxOffset), maxOffset),
-                                height: min(max(newOffset.height, -maxOffset), maxOffset)
-                            )
-                        }
-                    }
-                    .onEnded { _ in
-                        lastOffset = offset
-                    }
-            )
-        )
+        .frame(width: previewSide, height: previewSide)
+        .clipped()
+        .overlay { circleGuide }
+        .contentShape(Rectangle())
+        .gesture(SimultaneousGesture(zoomGesture, dragGesture))
         .onTapGesture(count: 2) {
-            // 더블 탭으로 줌 인/아웃 토글
-            withAnimation {
-                if scale > 1.0 {
-                    scale = 1.0
-                    offset = .zero
-                    lastOffset = .zero
-                } else {
-                    scale = 2.0
-                }
-                lastScale = 1.0
-            }
+            // 더블 탭으로 확대/원래대로
+            withAnimation { setScale(scale > 1 ? 1 : 2) }
+            lastOffset = offset
         }
+    }
+
+    /// 원형 가이드: 원 안은 그대로, 바깥은 #B3B3B3 50%
+    private var circleGuide: some View {
+        Rectangle()
+            .fill(Color.Info.opacity(0.5))
+            .overlay {
+                Circle().blendMode(.destinationOut)
+            }
+            .compositingGroup()
+            .allowsHitTesting(false)
+    }
+
+    private func positionedImage(_ image: UIImage) -> some View {
+        let size = displaySize(of: image, scale: scale)
+        return Image(uiImage: image)
+            .resizable()
+            .frame(width: size.width, height: size.height)
+            .offset(offset)
+            .frame(width: previewSide, height: previewSide)
+    }
+
+    /// 짧은 변이 정방형 영역에 꽉 차는 원본 비율 크기 × 확대 배율
+    private func displaySize(of image: UIImage, scale: CGFloat) -> CGSize {
+        let shortSide = min(image.size.width, image.size.height)
+        guard shortSide > 0 else { return CGSize(width: previewSide, height: previewSide) }
+        let ratio = previewSide / shortSide * scale
+        return CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+    }
+
+    /// 사진이 정방형 영역을 항상 덮도록 이동 범위 제한
+    private func clamped(_ value: CGSize, scale: CGFloat) -> CGSize {
+        guard let selectedImage else { return .zero }
+        let size = displaySize(of: selectedImage, scale: scale)
+        let maxX = max(0, (size.width - previewSide) / 2)
+        let maxY = max(0, (size.height - previewSide) / 2)
+        return CGSize(
+            width: min(max(value.width, -maxX), maxX),
+            height: min(max(value.height, -maxY), maxY)
+        )
+    }
+
+    /// 화면 중앙에 보이던 지점을 유지하며 배율 변경
+    private func setScale(_ value: CGFloat) {
+        guard selectedImage != nil else { return }
+        let newScale = min(max(value, 1), maxScale)
+        let ratio = newScale / scale
+        scale = newScale
+        offset = clamped(CGSize(width: offset.width * ratio, height: offset.height * ratio), scale: newScale)
+    }
+
+    private var zoomGesture: some Gesture {
+        MagnificationGesture()
+            .onChanged { value in
+                isZooming = true
+                setScale(scale * value / lastScale)
+                lastScale = value
+            }
+            .onEnded { _ in
+                lastScale = 1
+                lastOffset = offset
+                isZooming = false
+            }
+    }
+
+    private var dragGesture: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                guard !isZooming else { return }
+                offset = clamped(
+                    CGSize(
+                        width: lastOffset.width + value.translation.width,
+                        height: lastOffset.height + value.translation.height
+                    ),
+                    scale: scale
+                )
+            }
+            .onEnded { _ in
+                lastOffset = offset
+            }
     }
     
     // MARK: - Recent Photos Section
@@ -269,9 +271,7 @@ struct ProfileEditView: View {
                     // 최근 사진들
                     ForEach(recentPhotos, id: \.localIdentifier) { asset in
                         Button(action: {
-                            loadImage(from: asset) { image in
-                                selectedImage = image
-                            }
+                            selectAsset(asset)
                         }) {
                             photoGridItem(for: asset)
                         }
@@ -318,10 +318,61 @@ struct ProfileEditView: View {
                         loadThumbnail(for: asset)
                     }
             }
+
+            // 3b 라디오 버튼: 선택된 사진만 활성화, 중복 선택 불가
+            radioButton(isSelected: selectedAssetId == asset.localIdentifier)
+                .padding(.top, 8)
+                .padding(.trailing, 8)
         }
         .frame(width: 125, height: 125)
         .contentShape(Rectangle())
         .border(Color.SandBeige, width: 1)
+    }
+
+    /// 28pt 흰색 50% 원 + 1pt 흰 테두리, 선택 시 안쪽 16pt #FFEC73
+    private func radioButton(isSelected: Bool) -> some View {
+        ZStack {
+            Circle()
+                .fill(Color.white.opacity(0.5))
+            Circle()
+                .stroke(Color.white, lineWidth: 1)
+            if isSelected {
+                Circle()
+                    .fill(Color(hex: "FFEC73"))
+                    .frame(width: 16, height: 16)
+            }
+        }
+        .frame(width: 28, height: 28)
+    }
+
+    // MARK: - Selection
+
+    /// 2c 최근 사진 선택 → 2a 미리보기
+    private func selectAsset(_ asset: PHAsset) {
+        selectedAssetId = asset.localIdentifier
+        loadImage(from: asset) { image in
+            // 로드 중 다른 사진을 고른 경우 무시
+            guard selectedAssetId == asset.localIdentifier, let image else { return }
+            select(image: image, assetId: asset.localIdentifier)
+        }
+    }
+
+    /// 새 사진 선택 시 줌 상태 초기화
+    private func select(image: UIImage, assetId: String?) {
+        selectedImage = image
+        selectedAssetId = assetId
+        scale = 1.0
+        lastScale = 1.0
+        offset = .zero
+        lastOffset = .zero
+    }
+
+    /// 2a 정방형 자동 크롭: 미리보기와 같은 배치로 그려 1080px 정사각형으로 만듦 (원형은 노출할 때 씌움)
+    @MainActor
+    private func croppedSquareImage(from image: UIImage) -> UIImage? {
+        let renderer = ImageRenderer(content: positionedImage(image).clipped())
+        renderer.scale = 1080 / previewSide
+        return renderer.uiImage
     }
     
     // MARK: - Photo Library Methods
@@ -363,6 +414,11 @@ struct ProfileEditView: View {
         }
         
         recentPhotos = photos
+
+        // 2a/2b 디폴트: 첫 번째 사진 라디오 버튼 자동 선택
+        if selectedImage == nil, selectedAssetId == nil, let first = photos.first {
+            selectAsset(first)
+        }
     }
     
     /// 썸네일 이미지 로드
@@ -390,6 +446,8 @@ struct ProfileEditView: View {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
         options.isSynchronous = false
+        // iCloud에만 있는 사진도 불러오기
+        options.isNetworkAccessAllowed = true
         
         PHImageManager.default().requestImage(
             for: asset,

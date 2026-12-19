@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */; };
 		EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1514FFA343AE430D852F721A /* ClassImagePopupView.swift */; };
 		A1C3E5F7092B4D6F8A1C3E51 /* CategoryMetaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */; };
 		F075607C9B0343A6A911CCA2 /* FavoriteClassModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0228069774E74C74A434E8C8 /* FavoriteClassModels.swift */; };
@@ -177,6 +178,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIService+MVP.swift"; sourceTree = "<group>"; };
 		1514FFA343AE430D852F721A /* ClassImagePopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassImagePopupView.swift; sourceTree = "<group>"; };
 		B2D4F6A8103C5E7A9B2D4F62 /* CategoryMetaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMetaModels.swift; sourceTree = "<group>"; };
 		0228069774E74C74A434E8C8 /* FavoriteClassModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteClassModels.swift; sourceTree = "<group>"; };
@@ -695,6 +697,7 @@
 		522CE5D02F12A6BF0063FDF5 /* Network */ = {
 			isa = PBXGroup;
 			children = (
+				53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */,
 				522CE5CC2F12A6BF0063FDF5 /* Models */,
 				522CE5CD2F12A6BF0063FDF5 /* APIService.swift */,
 				522CE5CE2F12A6BF0063FDF5 /* APIService+Auth.swift */,
@@ -1113,6 +1116,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */,
 				EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */,
 				5B5D5FDE0F4F4967935BCE14 /* OpenedClassModels.swift in Sources */,
 				4A4DE153CC9D4B3F96D815AC /* OpenedClassCategoryFilterSheet.swift in Sources */,

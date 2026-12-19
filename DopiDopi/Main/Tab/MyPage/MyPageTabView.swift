@@ -156,12 +156,27 @@ struct MyPageTabView: View {
                 currentProfileImage: container.state.myPageData?.userProfile?.profileImage,
                 onApply: { selectedImage in
                     if let image = selectedImage {
-                        print("✅ 선택된 이미지: \(image.size)")
-                        // TODO: 서버에 이미지 업로드 API 호출
-                        // TODO: 업로드 성공 후 프로필 데이터 새로고침
+                        container.handleIntent(.updateProfileImage(image))
                     }
                 }
             )
+        }
+        .alert(
+            container.profileImageErrorMessage ?? "",
+            isPresented: Binding(
+                get: { container.profileImageErrorMessage != nil },
+                set: { if !$0 { container.profileImageErrorMessage = nil } }
+            )
+        ) {
+            Button("확인", role: .cancel) {}
+        }
+        .overlay {
+            if container.isUploadingProfileImage {
+                ZStack {
+                    Color.black.opacity(0.2).ignoresSafeArea()
+                    LoadingView()
+                }
+            }
         }
         .overlay {
             // 지도자 토글 새로 진입 + 미인증 상태일 때 노출 (피그마 698-20054)
