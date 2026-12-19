@@ -12,6 +12,7 @@ struct MyPageTabView: View {
     @StateObject private var container = MyPageTabContainer()
     @ObservedObject private var authManager = AuthManager.shared
     @Binding var navigationPath: NavigationPath
+    @Binding var isTabBarHidden: Bool
     let isSelected: Bool  // 탭이 선택되었는지 여부
     var onNavigateToHome: (() -> Void)? = nil  // 홈으로 이동하는 클로저
     
@@ -53,6 +54,16 @@ struct MyPageTabView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // 홈 탭과 동일: 아래로 스크롤하면 탭바를 숨기고, 위로 스크롤하면 다시 노출
+                    .onScrollGeometryChange(for: ScrollPosition.self) { geometry in
+                        ScrollPosition(
+                            offset: geometry.contentOffset.y + geometry.contentInsets.top,
+                            // containerSize는 상하 inset이 이미 빠진 높이
+                            maxOffset: geometry.contentSize.height - geometry.containerSize.height
+                        )
+                    } action: { oldValue, newValue in
+                        updateTabBar(from: oldValue, to: newValue)
+                    }
                     .introspect(.scrollView, on: .iOS(.v18)) { scrollView in
                         scrollView.bounces = false
                     }
@@ -209,6 +220,35 @@ struct MyPageTabView: View {
     }
 }
 
+// MARK: - 스크롤에 따른 탭바 노출
+extension MyPageTabView {
+    /// offset: 맨 위에서 아래로 스크롤한 거리, maxOffset: 스크롤할 수 있는 최대 거리
+    private struct ScrollPosition: Equatable {
+        let offset: CGFloat
+        let maxOffset: CGFloat
+    }
+
+    private func updateTabBar(from oldValue: ScrollPosition, to newValue: ScrollPosition) {
+        guard isSelected else { return }
+
+        // 맨 위 (스크롤할 내용이 없거나 로딩으로 화면이 바뀐 경우 포함)
+        if newValue.offset <= 1 {
+            isTabBarHidden = false
+            return
+        }
+        // 맨 아래 근처에서는 마지막 항목을 가리지 않도록 숨김 (홈 탭과 같은 80pt)
+        if newValue.offset >= newValue.maxOffset - 80 {
+            isTabBarHidden = true
+            return
+        }
+
+        let delta = newValue.offset - oldValue.offset
+        if abs(delta) > 0.5 {
+            isTabBarHidden = delta > 0
+        }
+    }
+}
+
 // MARK: - Section View
 struct MyPageSectionView: View {
     let section: MyPageSection
@@ -339,5 +379,5 @@ struct MyPageSectionView: View {
 }
 
 #Preview {
-    MyPageTabView(navigationPath: .constant(NavigationPath()), isSelected: false, onNavigateToHome: nil)
+    MyPageTabView(navigationPath: .constant(NavigationPath()), isTabBarHidden: .constant(false), isSelected: false, onNavigateToHome: nil)
 }

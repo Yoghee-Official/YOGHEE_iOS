@@ -46,6 +46,10 @@ struct MainTabView: View {
             }
             .animation(.easeInOut(duration: 0.25), value: shouldShowTabBar)
         }
+        // 탭바가 숨겨진 채로 다른 탭에 들어가지 않도록 탭이 바뀌면 다시 노출
+        .onChange(of: selectedTab) { _, _ in
+            isTabBarHiddenByScroll = false
+        }
         // 페이지 연결 오류(ER_MO_2) 등에서 홈으로 돌아갈 때 사용
         .environment(\.navigateToHome, {
             homeNavigationPath = NavigationPath()
@@ -108,6 +112,7 @@ struct MainTabView: View {
         
         MyPageTabView(
             navigationPath: $mypageNavigationPath,
+            isTabBarHidden: $isTabBarHiddenByScroll,
             isSelected: selectedTab == .mypage,
             onNavigateToHome: {
                 selectedTab = .home
