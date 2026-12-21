@@ -236,12 +236,15 @@ private struct ExpiredClassCardView: View {
 /// 취소 요청(CL_MO_1) 수련 유닛에서도 같은 구성으로 사용
 struct ReservationClassInfo: View {
     let reservation: ReservationDTO
+    /// 예약 인원 수 노출 여부 (수련 기록 작성 팝업 1a에서만 노출)
+    var showsAttendeeCount = false
 
     var body: some View {
         // startsAt 파싱은 카드당 한 번만
         let startDate = reservation.startDate
         let dayText = ReservationDateParser.dayText(startDate)
         let timeText = ReservationDateParser.timeText(startDate)
+        let attendeeText = showsAttendeeCount ? reservation.attendeeCount.map { "\($0)명" } ?? "" : ""
 
         if reservation.isRegular {
             // 정규수련: 수련원명 / 지도자명(원장님 이름) / 구분값 / 예약일시 (만료 항목은 수련명 | 예약일시 | 예약시간)
@@ -263,7 +266,7 @@ struct ReservationClassInfo: View {
                 subtitle: reservation.address,
                 isRegular: false
             ) {
-                ReservationScheduleRow(texts: [dayText, timeText])
+                ReservationScheduleRow(texts: [dayText, timeText, attendeeText])
             }
         }
     }
