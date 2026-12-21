@@ -134,6 +134,7 @@ struct MyPageTabView: View {
                     LeaderIntroductionView(
                         introduction: container.state.myPageData?.leaderProfile?.introduction,
                         career: container.state.myPageData?.leaderProfile?.career,
+                        certificates: container.state.myPageData?.leaderProfile?.certificates ?? [],
                         histories: container.state.myPageData?.leaderProfile?.histories ?? [],
                         practicePhotos: container.state.myPageData?.leaderProfile?.practicePhotos ?? [],
                         onSaved: { container.handleIntent(.loadMyPageData) }

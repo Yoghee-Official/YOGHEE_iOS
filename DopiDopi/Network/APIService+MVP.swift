@@ -54,12 +54,13 @@ extension APIService {
 // MARK: - 지도자 프로필 소개 (TP_MO_1)
 
 extension APIService {
-    /// 지도자 소개(최대 260자)·경력 년수(0~20)·이력·수련 사진 변경 (PUT /api/my/leader/introduction)
-    /// 이력과 수련 사진(최대 10장, 전체 URL)은 보낸 목록으로 전체 교체됨
-    func updateLeaderIntroduction(introduction: String, career: Int, histories: [String], practicePhotos: [String]) async throws {
+    /// 지도자 소개(최대 260자)·경력 년수(0~20)·자격증·이력·수련 사진 변경 (PUT /api/my/leader/introduction)
+    /// 자격증·이력(한 줄 최대 500자)과 수련 사진(최대 10장, 전체 URL)은 보낸 목록으로 전체 교체됨
+    func updateLeaderIntroduction(introduction: String, career: Int, certificates: [String], histories: [String], practicePhotos: [String]) async throws {
         let parameters: Parameters = [
             "introduction": introduction,
             "career": career,
+            "certificates": certificates,
             "histories": histories,
             "practicePhotos": practicePhotos
         ]

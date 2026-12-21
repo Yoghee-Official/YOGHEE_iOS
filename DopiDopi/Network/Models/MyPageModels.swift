@@ -70,7 +70,8 @@ struct LeaderProfileDTO: Codable, Equatable {
     var career: Int? = nil          // 경력 년수 (TP_MO_1 2b, 0~20)
     var histories: [String]? = nil      // 이력 (TP_MO_1 3c)
     var practicePhotos: [String]? = nil // 수련 사진 URL (TP_MO_1 3e, 최대 10장)
-    let certificate: String?        // 자격증
+    let certificate: String?        // 대표 자격증 (승인됨)
+    var certificates: [String]? = nil   // 자격증 목록 (TP_MO_1 3b, 직접 입력)
     let popularCategory: String?    // 인기 카테고리
     let reservedCount: Int?         // 예약 수
 }
