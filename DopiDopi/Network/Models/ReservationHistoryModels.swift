@@ -73,6 +73,8 @@ struct ReservationDTO: Codable, Identifiable, Hashable {
     let sessionId: String?
     /// 결제한 수강권 ID
     let userTicketId: String?
+    /// 예약 인원 수 (수련 기록 작성 팝업 1a). 현재 서버는 예약 1건 = 1명이라 항상 1
+    let attendeeCount: Int?
     let startsAt: String?
     let endsAt: String?
     /// REGISTERED / ATTENDED / CANCELLED / NOT_ATTENDED

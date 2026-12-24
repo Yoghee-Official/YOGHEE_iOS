@@ -172,7 +172,7 @@ struct ReviewWriteView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 0) {
-                        ReservationClassInfo(reservation: container.reservation)
+                        ReservationClassInfo(reservation: container.reservation, showsAttendeeCount: true)
                             .padding(.horizontal, 24)
                             .padding(.top, 24)
                             .padding(.bottom, 24)

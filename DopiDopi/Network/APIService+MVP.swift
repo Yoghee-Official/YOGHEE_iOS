@@ -54,12 +54,13 @@ extension APIService {
 // MARK: - 지도자 프로필 소개 (TP_MO_1)
 
 extension APIService {
-    /// 지도자 소개(최대 260자)·경력 년수(0~20)·이력·수련 사진 변경 (PUT /api/my/leader/introduction)
-    /// 이력과 수련 사진(최대 10장, 전체 URL)은 보낸 목록으로 전체 교체됨
-    func updateLeaderIntroduction(introduction: String, career: Int, histories: [String], practicePhotos: [String]) async throws {
+    /// 지도자 소개(최대 260자)·경력 년수(0~20)·자격증·이력·수련 사진 변경 (PUT /api/my/leader/introduction)
+    /// 자격증·이력(한 줄 최대 500자)과 수련 사진(최대 10장, 전체 URL)은 보낸 목록으로 전체 교체됨
+    func updateLeaderIntroduction(introduction: String, career: Int, certificates: [String], histories: [String], practicePhotos: [String]) async throws {
         let parameters: Parameters = [
             "introduction": introduction,
             "career": career,
+            "certificates": certificates,
             "histories": histories,
             "practicePhotos": practicePhotos
         ]
@@ -186,12 +187,15 @@ extension APIService {
         return response.data
     }
 
-    /// 수련 수정 (PUT /api/class/{classId}). null 필드는 기존 값 유지, type·centerId는 변경 불가
+    /// 수련 수정 (PUT /api/class/{classId}). null 필드는 기존 값 유지, type은 변경 불가
+    /// 수련 장소(centerId)는 하루수련만 변경 가능 (정규수련은 400 CLASS_CENTER_CHANGE_NOT_ALLOWED)
     func updateClass(classId: String, body: ClassRegisterRequestDto) async throws {
         var parameters = try body.asDictionary()
-        // type·centerId는 변경 불가 필드라 보내지 않음 (null·누락 필드는 서버가 기존 값 유지)
+        // 변경 불가 필드는 보내지 않음 (null·누락 필드는 서버가 기존 값 유지)
         parameters.removeValue(forKey: "type")
-        parameters.removeValue(forKey: "centerId")
+        if body.type == "R" {
+            parameters.removeValue(forKey: "centerId")
+        }
         let _: APIEmptyResponse = try await put(endPoint: "/api/class/\(classId)", parameters: parameters, headers: try await requiredAuthHeaders())
     }
 }

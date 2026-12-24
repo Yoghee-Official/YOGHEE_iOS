@@ -67,11 +67,12 @@ struct OnedayClassLocationRegisterView: View {
         }
     }
     
-    private var isEditing: Bool { container.state.editingClassId != nil }
+    /// 정규수련은 요가원에 묶여 있어 수정에서 장소를 바꿀 수 없음 (하루수련은 변경 가능)
+    private var isLocationLocked: Bool { isRegularStudioFlow && container.state.editingClassId != nil }
 
-    /// 서버가 수련 장소(centerId) 변경을 지원하지 않아, 수정에서는 현재 장소만 보여줌
+    /// 장소를 바꿀 수 없으면 현재 장소만 보여줌
     private var selectableCenters: [CenterBaseDTO] {
-        guard isEditing else { return container.state.centers }
+        guard isLocationLocked else { return container.state.centers }
         return container.state.centers.filter { $0.centerId == container.state.selectedCenterId }
     }
 
@@ -137,7 +138,7 @@ struct OnedayClassLocationRegisterView: View {
                             center: center,
                             isSelected: container.state.selectedCenterId == center.centerId,
                             onTap: {
-                                guard !isEditing else { return }
+                                guard !isLocationLocked else { return }
                                 let nextId = container.state.selectedCenterId == center.centerId ? nil : center.centerId
                                 container.handleIntent(.selectCenter(nextId))
                             }

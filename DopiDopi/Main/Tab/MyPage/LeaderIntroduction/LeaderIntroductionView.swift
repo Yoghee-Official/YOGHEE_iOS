@@ -6,7 +6,7 @@
 //  1a 뒤로가기(저장 안 함) / 1b 타이틀 / 2a 안내 / 2b 요가 경력(0~20, 햅틱) / 2c 소개 내용(최대 260자)
 //  3a 상세 프로필 / 3b 자격증 / 3c 이력 / 3e 수련 사진(최대 10장) / 4a 등록
 //  (개인 페이지 추가 체크박스와 3d SNS는 MVP 이후)
-//  저장: PUT /api/my/leader/introduction {introduction, career, histories, practicePhotos}
+//  저장: PUT /api/my/leader/introduction {introduction, career, certificates, histories, practicePhotos}
 //
 
 import SwiftUI
@@ -20,11 +20,10 @@ struct LeaderIntroductionView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @FocusState private var isEditorFocused: Bool
-    @State private var certificates: [BulletRow] = []
+    @State private var certificates: [BulletRow]
     @State private var histories: [BulletRow]
     @State private var photos: [PracticePhoto]
     @State private var pickerItems: [PhotosPickerItem] = []
-    @State private var showCertificateNotice = false
 
     /// 저장 성공 후 마이페이지 새로고침
     let onSaved: () -> Void
@@ -36,10 +35,12 @@ struct LeaderIntroductionView: View {
     init(
         introduction: String?,
         career: Int?,
+        certificates: [String],
         histories: [String],
         practicePhotos: [String],
         onSaved: @escaping () -> Void
     ) {
+        _certificates = State(initialValue: certificates.map { BulletRow(text: $0) })
         _histories = State(initialValue: histories.map { BulletRow(text: $0) })
         _photos = State(initialValue: practicePhotos.map { PracticePhoto(imageUrl: $0) })
         _introduction = State(initialValue: introduction ?? "")
@@ -102,12 +103,6 @@ struct LeaderIntroductionView: View {
             isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
         ) {
             Button("확인", role: .cancel) {}
-        }
-        // TODO: 서버에 자격증 저장 필드가 생기면 함께 저장하고 이 안내는 제거
-        .alert("자격증은 아직 저장되지 않아요", isPresented: $showCertificateNotice) {
-            Button("확인", role: .cancel) { dismiss() }
-        } message: {
-            Text("자격증을 제외한 나머지 내용은 저장했어요.")
         }
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
@@ -197,8 +192,8 @@ struct LeaderIntroductionView: View {
             .padding(.bottom, 16)
 
             VStack(spacing: 16) {
-                BulletInputCard(title: "자격증", rows: $certificates)
-                // 서버 제한: 이력 한 줄 최대 500자
+                // 서버 제한: 자격증·이력 한 줄 최대 500자
+                BulletInputCard(title: "자격증", rows: $certificates, maxLength: 500)
                 BulletInputCard(title: "이력 (수업, 워크숍 등)", rows: $histories, maxLength: 500)
                 practicePhotoCard
             }
@@ -323,16 +318,13 @@ struct LeaderIntroductionView: View {
                 try await APIService.shared.updateLeaderIntroduction(
                     introduction: introduction,
                     career: career,
+                    certificates: certificates.savedTexts,
                     histories: histories.savedTexts,
                     practicePhotos: photos.compactMap(\.imageUrl)
                 )
                 isSaving = false
                 onSaved()
-                if certificates.savedTexts.isEmpty {
-                    dismiss()
-                } else {
-                    showCertificateNotice = true
-                }
+                dismiss()
             } catch {
                 isSaving = false
                 errorMessage = "프로필 소개를 저장하지 못했어요. 다시 시도해 주세요."
