@@ -130,7 +130,8 @@ private extension YogaClassDetailDTO {
     func withSchedules(_ schedules: [ScheduleInfo]) -> YogaClassDetailDTO {
         YogaClassDetailDTO(
             classId: classId, type: type, name: name, description: description,
-            price: price, images: images, thumbnail: thumbnail,
+            price: price, originalPrice: originalPrice, discountRate: discountRate,
+            images: images, thumbnail: thumbnail,
             features: features,
             favoriteCount: favoriteCount, isFavorite: isFavorite,
             reviewCount: reviewCount, rating: rating,
