@@ -8,6 +8,8 @@ import SwiftUI
 // MARK: - Intent
 enum ClassDetailIntent {
     case load(classId: String)
+    /// 화면은 유지한 채 상세만 다시 조회 (로그인 후 예약 가능 여부 갱신)
+    case refresh(classId: String)
 }
 
 // MARK: - State
@@ -33,6 +35,18 @@ class ClassDetailContainer: ObservableObject {
         switch intent {
         case .load(let classId):
             load(classId: classId)
+        case .refresh(let classId):
+            refresh(classId: classId)
+        }
+    }
+
+    private func refresh(classId: String) {
+        Task {
+            do {
+                self.state.detail = try await APIService.shared.getClassDetail(classId: classId).data
+            } catch {
+                print("❌ 클래스 상세 갱신 실패: \(error)")
+            }
         }
     }
 

@@ -20,6 +20,10 @@ struct YogaClassDetailDTO: Codable {
     let description: String?
     /// [하루수련 전용] 현재 결제 금액(원). 정규수련은 생략
     let price: Int?
+    /// [하루수련 전용] 할인 전 금액(원)
+    let originalPrice: Int?
+    /// [하루수련 전용] 현재 할인율(%). 할인이 없으면 0
+    let discountRate: Int?
     /// [정규수련 전용] 모집 상태 (RECRUITING). 하루수련은 생략
     let recruitStatus: String?
     /// [정규수련 전용] 모집 상태 문구 (예: 모집중). 가격 대신 노출
@@ -52,6 +56,8 @@ struct YogaClassDetailDTO: Codable {
         name          = try c.decode(String.self,          forKey: .name)
         description   = try c.decodeIfPresent(String.self, forKey: .description)
         price         = try c.decodeIfPresent(Int.self,    forKey: .price)
+        originalPrice = try c.decodeIfPresent(Int.self,    forKey: .originalPrice)
+        discountRate  = try c.decodeIfPresent(Int.self,    forKey: .discountRate)
         recruitStatus      = try c.decodeIfPresent(String.self, forKey: .recruitStatus)
         recruitStatusLabel = try c.decodeIfPresent(String.self, forKey: .recruitStatusLabel)
         images        = try c.decodeIfPresent([String].self,       forKey: .images)        ?? []
@@ -73,7 +79,8 @@ struct YogaClassDetailDTO: Codable {
     }
 
     init(classId: String, type: String, name: String, description: String?,
-         price: Int?, recruitStatus: String? = nil, recruitStatusLabel: String? = nil,
+         price: Int?, originalPrice: Int? = nil, discountRate: Int? = nil,
+         recruitStatus: String? = nil, recruitStatusLabel: String? = nil,
          images: [String], thumbnail: String?,
          features: [FeatureInfo],
          favoriteCount: Int, isFavorite: Bool, reviewCount: Int, rating: Double? = nil,
@@ -86,6 +93,8 @@ struct YogaClassDetailDTO: Codable {
         self.name           = name
         self.description    = description
         self.price          = price
+        self.originalPrice  = originalPrice
+        self.discountRate   = discountRate
         self.recruitStatus      = recruitStatus
         self.recruitStatusLabel = recruitStatusLabel
         self.images         = images
@@ -141,6 +150,12 @@ struct ScheduleInfo: Codable {
     let content: String?
     /// 해당 스케줄을 진행하는 강사명
     var instructorName: String? = nil
+    /// 결제·예약에 사용하는 실제 수업 세션 ID
+    var sessionId: String? = nil
+    /// 남은 예약 가능 인원
+    var remainingCapacity: Int? = nil
+    /// 현재 사용자가 결제·예약할 수 있는지 (마감·이미 예약한 세션은 false)
+    var bookable: Bool? = nil
 }
 
 struct TicketInfo: Codable {
@@ -150,6 +165,8 @@ struct TicketInfo: Codable {
     let validMonths: Int?
     let weeklyCount: Int?
     let totalSessions: Int?
+    /// 할인 전 금액(원). price는 할인이 적용된 현재 결제 금액
+    var originalPrice: Int? = nil
 }
 
 struct CenterInfo: Codable {

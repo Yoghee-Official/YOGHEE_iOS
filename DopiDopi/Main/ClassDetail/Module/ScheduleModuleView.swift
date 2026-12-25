@@ -491,8 +491,9 @@ private struct ScheduleItemView: View {
     }
 
     private var capacityString: String {
-        guard let max = schedule.maxCapacity else { return "" }
-        return "예약 가능 인원 : \(max)명"
+        // 등록 미리보기에는 남은 자리가 없어 정원으로 표시
+        guard let seats = schedule.remainingCapacity ?? schedule.maxCapacity else { return "" }
+        return "예약 가능 인원 : \(seats)명"
     }
 
     var body: some View {

@@ -17,7 +17,7 @@ struct PriceReservationBarView: View {
     private var isRegular: Bool { detail.type == "R" }
 
     private var discountRate: Int? {
-        guard !isRegular, let rate = detail.policy?.discountRate, rate > 0 else { return nil }
+        guard !isRegular, let rate = detail.discountRate, rate > 0 else { return nil }
         return rate
     }
 
