@@ -15,6 +15,10 @@
 		4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */; };
 		01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */; };
 		0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */; };
+		9523BB2FE943F85F522E24DB /* Reservation/OnedayReservationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6872511064BDA9037A7C56E5 /* Reservation/OnedayReservationContainer.swift */; };
+		D401D1E3E9F1E12EEB5017E0 /* Reservation/OnedayReservationOptionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0D54F76D81883514C90FFF /* Reservation/OnedayReservationOptionView.swift */; };
+		E620F2020F1E069263C63370 /* Reservation/OnedayReservationPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DE2AD72EA23D80F891D17A /* Reservation/OnedayReservationPreviewView.swift */; };
+		9A61C7B684AE9408F96FCC69 /* Reservation/OnedayReservationSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF5E10BCB2B2D5784B833B0 /* Reservation/OnedayReservationSheetView.swift */; };
 		FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */; };
 		750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */; };
 		EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1514FFA343AE430D852F721A /* ClassImagePopupView.swift */; };
@@ -195,6 +199,10 @@
 		4E1898DC96C64479ABD9E55C /* LeaderIntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LeaderIntroduction/LeaderIntroductionView.swift"; sourceTree = "<group>"; };
 		D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestContainer.swift"; sourceTree = "<group>"; };
 		FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Consultation/ConsultationRequestView.swift"; sourceTree = "<group>"; };
+		6872511064BDA9037A7C56E5 /* Reservation/OnedayReservationContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation/OnedayReservationContainer.swift; sourceTree = "<group>"; };
+		6D0D54F76D81883514C90FFF /* Reservation/OnedayReservationOptionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation/OnedayReservationOptionView.swift; sourceTree = "<group>"; };
+		12DE2AD72EA23D80F891D17A /* Reservation/OnedayReservationPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation/OnedayReservationPreviewView.swift; sourceTree = "<group>"; };
+		DDF5E10BCB2B2D5784B833B0 /* Reservation/OnedayReservationSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation/OnedayReservationSheetView.swift; sourceTree = "<group>"; };
 		03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassLocationMapView.swift; sourceTree = "<group>"; };
 		53A621F0600E46C7BDD7D581 /* APIService+MVP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIService+MVP.swift"; sourceTree = "<group>"; };
 		1514FFA343AE430D852F721A /* ClassImagePopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassImagePopupView.swift; sourceTree = "<group>"; };
@@ -845,6 +853,10 @@
 			children = (
 				D9E03DC3A8A94481B5F9397F /* ConsultationRequestContainer.swift */,
 				FB07BA1B07C948C0AA3AD689 /* ConsultationRequestView.swift */,
+				6872511064BDA9037A7C56E5 /* Reservation/OnedayReservationContainer.swift */,
+				6D0D54F76D81883514C90FFF /* Reservation/OnedayReservationOptionView.swift */,
+				12DE2AD72EA23D80F891D17A /* Reservation/OnedayReservationPreviewView.swift */,
+				DDF5E10BCB2B2D5784B833B0 /* Reservation/OnedayReservationSheetView.swift */,
 				03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */,
 				1514FFA343AE430D852F721A /* ClassImagePopupView.swift */,
 				52D6F3E32FA96BB500EC9BE8 /* Module */,
@@ -1151,6 +1163,10 @@
 				4D2BF784380547D5A5AB6E38 /* LeaderIntroductionView.swift in Sources */,
 				01201BF828E24DF98D917DB9 /* ConsultationRequestContainer.swift in Sources */,
 				0770705006344186AC9DB2C3 /* ConsultationRequestView.swift in Sources */,
+				9523BB2FE943F85F522E24DB /* Reservation/OnedayReservationContainer.swift in Sources */,
+				D401D1E3E9F1E12EEB5017E0 /* Reservation/OnedayReservationOptionView.swift in Sources */,
+				E620F2020F1E069263C63370 /* Reservation/OnedayReservationPreviewView.swift in Sources */,
+				9A61C7B684AE9408F96FCC69 /* Reservation/OnedayReservationSheetView.swift in Sources */,
 				FBA811B0B1D7474F8C060141 /* ClassLocationMapView.swift in Sources */,
 				750E8078015541B088FF29CA /* APIService+MVP.swift in Sources */,
 				EA7DC0F976FD4FD0BF058D77 /* ClassImagePopupView.swift in Sources */,

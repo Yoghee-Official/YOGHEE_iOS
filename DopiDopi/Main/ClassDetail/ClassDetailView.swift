@@ -11,6 +11,8 @@ struct ClassDetailView: View {
     @StateObject private var container = ClassDetailContainer()
     /// 정규수련 상담 예약 (Alert_16 → CD_MO_2_popup → Alert_17)
     @StateObject private var consultation = ConsultationRequestContainer()
+    /// 하루수련 예약 (CD_MO_1_option1 → CD_MO_1_option2)
+    @StateObject private var reservation = OnedayReservationContainer()
     @ObservedObject private var authManager = AuthManager.shared
     @Environment(\.dismiss) private var dismiss
 
@@ -92,7 +94,7 @@ struct ClassDetailView: View {
                                     ScheduleModuleView(
                                         detail: detail,
                                         onScheduleTap: { _ in
-                                            // TODO: 일정 탭 시 동작 (예: 예약 화면)
+                                            // 디스크립션(6b)상 반응 없음
                                         }
                                     )
 
@@ -182,7 +184,7 @@ struct ClassDetailView: View {
                             print("문의하기 탭 - classId: \(detail.classId)")
                         },
                         onReservation: {
-                            print("예약하기 탭 - classId: \(detail.classId)")
+                            reservation.handleIntent(.start(detail: detail))
                         },
                         onConsultation: {
                             consultation.handleIntent(.start(classId: detail.classId))
@@ -209,7 +211,26 @@ struct ClassDetailView: View {
             LoginView()
         }
         .onChange(of: authManager.isAuthenticated) { _, isAuthenticated in
-            if isAuthenticated { consultation.setShowLogin(false) }
+            guard isAuthenticated else { return }
+            consultation.setShowLogin(false)
+            reservation.setShowLogin(false)
+            // 이미 예약한 세션 등 로그인 사용자 기준 값으로 갱신
+            container.handleIntent(.refresh(classId: classId))
+        }
+        .sheet(isPresented: Binding(
+            get: { reservation.state.showLogin },
+            set: { reservation.setShowLogin($0) }
+        )) {
+            LoginView()
+        }
+        .sheet(isPresented: Binding(
+            get: { reservation.state.isPresented },
+            set: { if !$0 { reservation.handleIntent(.dismiss) } }
+        )) {
+            OnedayReservationSheetView(container: reservation) { selection in
+                // TODO: 결제(CO_MO_1) 화면으로 이동
+                print("예약 계속 탭 - \(selection)")
+            }
         }
         .fullScreenCover(isPresented: $showImagePopup) {
             ClassImagePopupView(imageUrls: container.state.detail?.images ?? [], startIndex: imageIndex)
