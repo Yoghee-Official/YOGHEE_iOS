@@ -20,14 +20,14 @@ struct ReservedClassesModuleView: View {
     
     // 기존 computed property 유지
     private var filteredClasses: [YogaClassScheduleDTO] {
-        classes.filter { $0.day == selectedDate }
+        classes.filter { $0.dayString == selectedDate }
     }
     
     var body: some View {
         VStack(spacing: 0) {
             // 달력 뷰
             CalendarView(
-                reservedDates: Set(classes.map { $0.day }),
+                reservedDates: Set(classes.map(\.dayString)),
                 selectedDate: $selectedDate,
                 userRole: userRole
             )

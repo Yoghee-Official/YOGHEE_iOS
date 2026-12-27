@@ -16,15 +16,14 @@ struct TodayClassesModuleView: View {
     // 날짜별로 그룹화
     private var groupedClasses: [(date: String, classes: [YogaClassScheduleDTO])] {
         let grouped = Dictionary(grouping: classes) { classItem -> String in
-            // day 형식: "2025-12-23" 또는 ISO8601 형식
-            return formatDateLabel(from: classItem.day)
+            formatDateLabel(from: classItem.dayString)
         }
         
         // 날짜 순서대로 정렬하고 tuple label 변환
         return grouped.sorted { first, second in
             // 원본 날짜로 정렬 (첫 번째 아이템의 day 사용)
-            guard let firstDate = first.value.first?.day,
-                  let secondDate = second.value.first?.day else {
+            guard let firstDate = first.value.first?.dayString,
+                  let secondDate = second.value.first?.dayString else {
                 return false
             }
             return firstDate < secondDate
@@ -76,34 +75,11 @@ struct TodayClassesModuleView: View {
     
     // MARK: - Helper Methods
     
-    /// 날짜 문자열을 "12월 21일" 형태로 포맷
+    /// "yyyy-MM-dd"를 "12월 21일" 형태로 포맷
     private func formatDateLabel(from dateString: String) -> String {
-        // ISO8601 형식 또는 "YYYY-MM-DD" 형식 파싱
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate, .withTime, .withDashSeparatorInDate, .withColonSeparatorInTime]
-        
-        var date: Date?
-        
-        // ISO8601 형식 시도
-        if let isoDate = formatter.date(from: dateString) {
-            date = isoDate
-        } else {
-            // "YYYY-MM-DD" 형식 시도
-            let simpleDateFormatter = DateFormatter()
-            simpleDateFormatter.dateFormat = "yyyy-MM-dd"
-            date = simpleDateFormatter.date(from: dateString)
-        }
-        
-        guard let validDate = date else {
-            return dateString
-        }
-        
-        // "12월 21일" 형식으로 변환
-        let outputFormatter = DateFormatter()
-        outputFormatter.locale = Locale(identifier: "ko_KR")
-        outputFormatter.dateFormat = "M월 d일"
-        
-        return outputFormatter.string(from: validDate)
+        let parts = dateString.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return dateString }
+        return "\(parts[1])월 \(parts[2])일"
     }
 }
 

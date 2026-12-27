@@ -34,7 +34,7 @@ struct YogaClassScheduleItemView: View {
     
     /// 날짜 숫자만 추출 (예: "2025-12-24" -> "24")
     private var dayNumber: String {
-        let components = item.day.split(separator: "-")
+        let components = item.dayString.split(separator: "-")
         return components.count >= 3 ? String(components[2]) : ""
     }
     

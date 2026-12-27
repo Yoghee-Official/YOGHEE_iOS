@@ -113,6 +113,9 @@ struct YogaClassScheduleDTO: Codable, Equatable, Identifiable {
 
     var id: String { sessionId ?? classId }
 
+    /// 수련 날짜 (yyyy-MM-dd). day는 한국 시간 일시(예: 2026-12-28T00:00:00.000+09:00)로 내려와 앞 10자리가 날짜
+    var dayString: String { String(day.prefix(10)) }
+
     /// 정규/하루 구분 표시 문구. 타입이 없거나 알 수 없으면 nil
     var typeLabel: String? {
         switch type {
