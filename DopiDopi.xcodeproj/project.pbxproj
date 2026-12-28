@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		7A10C0DE0000000000000001 /* SocialLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A10C0DE0000000000000002 /* SocialLoginService.swift */; };
 		7A10C0DE0000000000000003 /* NidThirdPartyLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 7A10C0DE0000000000000004 /* NidThirdPartyLogin */; };
+		7A10C0DE00000000000000A1 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 7A10C0DE00000000000000A2 /* GoogleSignIn */; };
 		01201BF828E24DF98D917DB9 /* Consultation/ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* Consultation/ConsultationRequestContainer.swift */; };
 		0770705006344186AC9DB2C3 /* Consultation/ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* Consultation/ConsultationRequestView.swift */; };
 		9523BB2FE943F85F522E24DB /* Reservation/OnedayReservationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6872511064BDA9037A7C56E5 /* Reservation/OnedayReservationContainer.swift */; };
@@ -387,6 +388,7 @@
 				52D6F3E82FAB768000EC9BE8 /* KakaoMapsSDK-SPM in Frameworks */,
 				5E1A7703A0B0C0D0E0F00003 /* Lottie in Frameworks */,
 				7A10C0DE0000000000000003 /* NidThirdPartyLogin in Frameworks */,
+				7A10C0DE00000000000000A1 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1107,6 +1109,7 @@
 				52D6F3E72FAB768000EC9BE8 /* KakaoMapsSDK-SPM */,
 				5E1A7702A0B0C0D0E0F00002 /* Lottie */,
 				7A10C0DE0000000000000004 /* NidThirdPartyLogin */,
+				7A10C0DE00000000000000A2 /* GoogleSignIn */,
 			);
 			productName = DopiDopi;
 			productReference = 52F308812E3F4CD10066ED1B /* DopiDopi.app */;
@@ -1143,6 +1146,7 @@
 				52D6F3E62FAB768000EC9BE8 /* XCRemoteSwiftPackageReference "KakaoMapsSDK-SPM" */,
 				5E1A7701A0B0C0D0E0F00001 /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				7A10C0DE0000000000000005 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */,
+				7A10C0DE00000000000000A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 52F308822E3F4CD10066ED1B /* Products */;
@@ -1617,6 +1621,14 @@
 				minimumVersion = 5.2.1;
 			};
 		};
+		7A10C0DE00000000000000A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1649,6 +1661,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7A10C0DE0000000000000005 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */;
 			productName = NidThirdPartyLogin;
+		};
+		7A10C0DE00000000000000A2 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A10C0DE00000000000000A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -5,7 +5,8 @@
 //  소셜 SDK 호출(로그인, 연결 끊기)을 모아 둔 곳
 //
 
-import Foundation
+import UIKit
+import GoogleSignIn
 import KakaoSDKAuth
 import KakaoSDKCommon
 import KakaoSDKUser
@@ -36,14 +37,29 @@ final class SocialLoginService {
 
     /// 초기화하지 않고 NidOAuth를 쓰면 앱이 종료되므로, 호출 전에 반드시 확인한다
     private var isNaverConfigured = false
+    /// 키나 URL 스킴 없이 GIDSignIn으로 로그인하면 앱이 종료되므로, 호출 전에 반드시 확인한다
+    private var isGoogleConfigured = false
 
     private init() {}
+
+    /// 앱 시작 시 한 번 호출한다. 키가 없는 로그인(Secrets.xcconfig 미설정)만 비활성화된다.
+    func configure() {
+        configureNaver()
+        configureGoogle()
+    }
+
+    /// 로그인 후 앱으로 돌아온 URL 처리 (카카오는 YOGHEEApp에서 처리)
+    func handleURL(_ url: URL) {
+        if isGoogleConfigured, GIDSignIn.sharedInstance.handle(url) { return }
+        if isNaverConfigured { _ = NidOAuth.shared.handleURL(url) }
+    }
 
     func login(_ type: SSOType) async throws -> SocialLoginCredential {
         switch type {
         case .kakao: return try await loginWithKakao()
         case .naver: return try await loginWithNaver()
-        case .google, .apple: throw SocialLoginError.unavailable(type)
+        case .google: return try await loginWithGoogle()
+        case .apple: throw SocialLoginError.unavailable(type)
         }
     }
 
@@ -67,7 +83,14 @@ final class SocialLoginService {
                     continuation.resume(with: result.mapError { $0 as Error })
                 }
             }
-        case .google, .apple:
+        case .google:
+            guard isGoogleConfigured else { throw SocialLoginError.unavailable(type) }
+            // 앱을 다시 켠 뒤에는 로그인 정보를 먼저 불러와야 연결을 끊을 수 있다
+            if GIDSignIn.sharedInstance.currentUser == nil {
+                _ = try await GIDSignIn.sharedInstance.restorePreviousSignIn()
+            }
+            try await GIDSignIn.sharedInstance.disconnect()
+        case .apple:
             throw SocialLoginError.unavailable(type)
         }
     }
@@ -106,8 +129,7 @@ private extension SocialLoginService {
 }
 
 // MARK: - 네이버
-extension SocialLoginService {
-    /// 앱 시작 시 한 번 호출한다. 키가 없으면(Secrets.xcconfig 미설정) 네이버 로그인만 비활성화된다.
+private extension SocialLoginService {
     func configureNaver() {
         guard let clientId = Self.infoValue("NAVER_CLIENT_ID"),
               let clientSecret = Self.infoValue("NAVER_CLIENT_SECRET") else {
@@ -123,13 +145,7 @@ extension SocialLoginService {
         isNaverConfigured = true
     }
 
-    /// 네이버 앱에서 로그인 후 돌아온 URL 처리
-    func handleNaverURL(_ url: URL) {
-        guard isNaverConfigured else { return }
-        _ = NidOAuth.shared.handleURL(url)
-    }
-
-    private func loginWithNaver() async throws -> SocialLoginCredential {
+    func loginWithNaver() async throws -> SocialLoginCredential {
         guard isNaverConfigured else { throw SocialLoginError.unavailable(.naver) }
 
         return try await withCheckedThrowingContinuation { continuation in
@@ -148,15 +164,66 @@ extension SocialLoginService {
         }
     }
 
-    nonisolated private static func isNaverCancel(_ error: NidError) -> Bool {
+    nonisolated static func isNaverCancel(_ error: NidError) -> Bool {
         switch error {
         case .clientError(.canceledByUser): return true
         case .serverError(.authError(let errorCode, _)): return errorCode == "access_denied"
         default: return false
         }
     }
+}
 
-    private static func infoValue(_ key: String) -> String? {
+// MARK: - 구글
+private extension SocialLoginService {
+    func configureGoogle() {
+        guard let clientId = Self.infoValue("GOOGLE_IOS_CLIENT_ID"),
+              let webClientId = Self.infoValue("GOOGLE_WEB_CLIENT_ID"),
+              Self.hasGoogleURLScheme(for: clientId) else {
+            print("⚠️ 구글 로그인 키가 없거나 형식이 다릅니다. Config/Secrets.example.xcconfig를 참고해 설정해 주세요.")
+            return
+        }
+        // serverClientID를 넣어야 서버가 쓸 serverAuthCode를 받는다
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientId, serverClientID: webClientId)
+        isGoogleConfigured = true
+    }
+
+    func loginWithGoogle() async throws -> SocialLoginCredential {
+        guard isGoogleConfigured, let presenter = Self.topViewController() else {
+            throw SocialLoginError.unavailable(.google)
+        }
+
+        do {
+            let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+            return SocialLoginCredential(
+                ssoType: .google,
+                token: result.user.accessToken.tokenString,
+                serverAuthCode: result.serverAuthCode
+            )
+        } catch let error as GIDSignInError where error.code == .canceled {
+            throw SocialLoginError.cancelled
+        }
+    }
+
+    /// 구글 로그인 창이 앱으로 돌아올 때 쓰는 스킴(클라이언트 ID를 점 단위로 뒤집은 값)이 등록돼 있는지 확인
+    static func hasGoogleURLScheme(for clientId: String) -> Bool {
+        let scheme = clientId.split(separator: ".").reversed().joined(separator: ".")
+        let urlTypes = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        return urlTypes
+            .flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+            .contains { $0.caseInsensitiveCompare(scheme) == .orderedSame }
+    }
+
+    static func topViewController() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        var top = scene?.keyWindow?.rootViewController
+        while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
+        return top
+    }
+}
+
+private extension SocialLoginService {
+    static func infoValue(_ key: String) -> String? {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String, !value.isEmpty else { return nil }
         return value
     }
