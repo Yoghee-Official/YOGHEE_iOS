@@ -129,7 +129,11 @@ class WithdrawalContainer: ObservableObject {
             do {
                 let response = try await APIService.shared.withdraw(body: body)
                 print("✅ [Withdrawal] 회원 탈퇴 완료: \(response.message ?? "")")
+                if response.ssoUnlinkRequired == true {
+                    await unlinkSocialAccount()
+                }
                 // 서버에서 토큰을 폐기했으므로 기기 토큰도 삭제
+                AuthManager.shared.lastSSOType = nil
                 AuthManager.shared.logout()
                 onWithdrawalCompleted()
             } catch APIError.serverError(_, _, let message) {
@@ -140,6 +144,18 @@ class WithdrawalContainer: ObservableObject {
                 print("❌ [Withdrawal] 회원 탈퇴 실패: \(error)")
                 state.message = "회원 탈퇴에 실패했습니다.\n잠시 후 다시 시도해 주세요."
             }
+        }
+    }
+
+    /// 서버가 끊지 못한 소셜 연결을 SDK로 끊는다. 탈퇴는 이미 완료됐으므로 실패해도 진행한다.
+    private func unlinkSocialAccount() async {
+        // 로그인 종류를 저장하기 전 버전은 카카오 로그인만 지원했다
+        let ssoType = AuthManager.shared.lastSSOType ?? .kakao
+        do {
+            try await SocialLoginService.shared.unlink(ssoType)
+            print("✅ [Withdrawal] \(ssoType.displayName) 연결 끊기 완료")
+        } catch {
+            print("⚠️ [Withdrawal] \(ssoType.displayName) 연결 끊기 실패: \(error)")
         }
     }
 }

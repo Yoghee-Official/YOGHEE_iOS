@@ -1,5 +1,5 @@
 {
-  "originHash" : "587ad38c926a63dda1fad3c3d5b3e67054de57c37075d9d4f32f75a3c889b1cd",
+  "originHash" : "6cf0210bbfd05d577e9d2e9568a1cc158091d342782e75db5aef41d6fc4f0346",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -35,6 +35,15 @@
       "state" : {
         "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
         "version" : "4.6.1"
+      }
+    },
+    {
+      "identity" : "naveridlogin-sdk-ios-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/naver/naveridlogin-sdk-ios-swift",
+      "state" : {
+        "revision" : "70f0cecb996768b3f6df88ec72567e3c5dee1035",
+        "version" : "5.2.1"
       }
     },
     {

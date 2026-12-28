@@ -4,14 +4,19 @@ import Alamofire
 extension APIService {
     /// SSO 로그인 콜백 처리
     /// - Parameters:
-    ///   - token: SSO 인가코드
-    ///   - ssoType: SSO 타입 (k: 카카오, g: 구글, a: 애플)
+    ///   - credential: 소셜 SDK에서 받은 토큰과 SSO 타입 (k: 카카오, g: 구글, n: 네이버)
     /// - Returns: JWT 토큰이 포함된 응답
-    func ssoLogin(token: String, ssoType: SSOType) async throws -> SSOLoginResponse {
-        let parameters: Parameters = [
-            "token": token,
-            "sso": ssoType.rawValue
+    func ssoLogin(_ credential: SocialLoginCredential) async throws -> SSOLoginResponse {
+        var parameters: Parameters = [
+            "token": credential.token,
+            "sso": credential.ssoType.rawValue
         ]
+        if let refreshToken = credential.refreshToken {
+            parameters["refreshToken"] = refreshToken
+        }
+        if let serverAuthCode = credential.serverAuthCode {
+            parameters["serverAuthCode"] = serverAuthCode
+        }
         
         return try await get(endPoint: "/auth/sso/callback", parameters: parameters)
     }

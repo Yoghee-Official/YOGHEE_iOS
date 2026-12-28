@@ -1,0 +1,6 @@
+// 앱 타깃 공통 설정. 네이버 키의 실제 값은 Secrets.xcconfig(커밋 안 함)에 넣는다.
+// 만드는 법: Secrets.example.xcconfig 를 Secrets.xcconfig 로 복사한 뒤 값을 채운다.
+NAVER_CLIENT_ID =
+NAVER_CLIENT_SECRET =
+
+#include? "Secrets.xcconfig"

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A10C0DE0000000000000001 /* SocialLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A10C0DE0000000000000002 /* SocialLoginService.swift */; };
+		7A10C0DE0000000000000003 /* NidThirdPartyLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 7A10C0DE0000000000000004 /* NidThirdPartyLogin */; };
 		01201BF828E24DF98D917DB9 /* Consultation/ConsultationRequestContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E03DC3A8A94481B5F9397F /* Consultation/ConsultationRequestContainer.swift */; };
 		0770705006344186AC9DB2C3 /* Consultation/ConsultationRequestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB07BA1B07C948C0AA3AD689 /* Consultation/ConsultationRequestView.swift */; };
 		9523BB2FE943F85F522E24DB /* Reservation/OnedayReservationContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6872511064BDA9037A7C56E5 /* Reservation/OnedayReservationContainer.swift */; };
@@ -191,6 +193,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		7A10C0DE0000000000000002 /* SocialLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialLoginService.swift; sourceTree = "<group>"; };
+		7A10C0DE0000000000000006 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		7A10C0DE0000000000000007 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
 		0228069774E74C74A434E8C8 /* FavoriteClassModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteClassModels.swift; sourceTree = "<group>"; };
 		03B6A04C2E0C4F3D9A3D6932 /* ClassLocationMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassLocationMapView.swift; sourceTree = "<group>"; };
 		0C9E5392E05C40C995DDB532 /* WithdrawalContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithdrawalContainer.swift; sourceTree = "<group>"; };
@@ -381,12 +386,22 @@
 				52D6B92F2E50E27B00F60E39 /* Alamofire in Frameworks */,
 				52D6F3E82FAB768000EC9BE8 /* KakaoMapsSDK-SPM in Frameworks */,
 				5E1A7703A0B0C0D0E0F00003 /* Lottie in Frameworks */,
+				7A10C0DE0000000000000003 /* NidThirdPartyLogin in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		7A10C0DE0000000000000008 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				7A10C0DE0000000000000006 /* App.xcconfig */,
+				7A10C0DE0000000000000007 /* Secrets.example.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		22DA650E3D414FA88956A419 /* LoadingView */ = {
 			isa = PBXGroup;
 			children = (
@@ -506,6 +521,7 @@
 			children = (
 				522CE58F2F12A6BF0063FDF5 /* LoginContainer.swift */,
 				522CE5902F12A6BF0063FDF5 /* LoginView.swift */,
+				7A10C0DE0000000000000002 /* SocialLoginService.swift */,
 			);
 			path = Login;
 			sourceTree = "<group>";
@@ -861,6 +877,7 @@
 		52F308782E3F4CD10066ED1B = {
 			isa = PBXGroup;
 			children = (
+				7A10C0DE0000000000000008 /* Config */,
 				522CE5D72F12A6BF0063FDF5 /* DopiDopi */,
 				52F308822E3F4CD10066ED1B /* Products */,
 			);
@@ -1089,6 +1106,7 @@
 				52A174602EF7F11D00208298 /* SwiftUIIntrospect */,
 				52D6F3E72FAB768000EC9BE8 /* KakaoMapsSDK-SPM */,
 				5E1A7702A0B0C0D0E0F00002 /* Lottie */,
+				7A10C0DE0000000000000004 /* NidThirdPartyLogin */,
 			);
 			productName = DopiDopi;
 			productReference = 52F308812E3F4CD10066ED1B /* DopiDopi.app */;
@@ -1124,6 +1142,7 @@
 				52A1745F2EF7F11D00208298 /* XCRemoteSwiftPackageReference "SwiftUI-Introspect" */,
 				52D6F3E62FAB768000EC9BE8 /* XCRemoteSwiftPackageReference "KakaoMapsSDK-SPM" */,
 				5E1A7701A0B0C0D0E0F00001 /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				7A10C0DE0000000000000005 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 52F308822E3F4CD10066ED1B /* Products */;
@@ -1224,6 +1243,7 @@
 				522CE5DD2F12A6BF0063FDF5 /* Extension+View.swift in Sources */,
 				52DEB0012F12A6BF0063FDF5 /* Extension+DebugViewName.swift in Sources */,
 				522CE5DE2F12A6BF0063FDF5 /* LoginContainer.swift in Sources */,
+				7A10C0DE0000000000000001 /* SocialLoginService.swift in Sources */,
 				522CE5DF2F12A6BF0063FDF5 /* LoginView.swift in Sources */,
 				522CE5E02F12A6BF0063FDF5 /* ContentTabContainer.swift in Sources */,
 				522CE5E12F12A6BF0063FDF5 /* ContentTabView.swift in Sources */,
@@ -1453,6 +1473,7 @@
 		};
 		52F3088D2E3F4CD30066ED1B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7A10C0DE0000000000000006 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1489,6 +1510,7 @@
 		};
 		52F3088E2E3F4CD30066ED1B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7A10C0DE0000000000000006 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1587,6 +1609,14 @@
 				minimumVersion = 4.6.1;
 			};
 		};
+		7A10C0DE0000000000000005 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/naver/naveridlogin-sdk-ios-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.2.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1614,6 +1644,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 5E1A7701A0B0C0D0E0F00001 /* XCRemoteSwiftPackageReference "lottie-spm" */;
 			productName = Lottie;
+		};
+		7A10C0DE0000000000000004 /* NidThirdPartyLogin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A10C0DE0000000000000005 /* XCRemoteSwiftPackageReference "naveridlogin-sdk-ios-swift" */;
+			productName = NidThirdPartyLogin;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
