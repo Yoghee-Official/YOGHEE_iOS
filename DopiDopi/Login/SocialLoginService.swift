@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import AuthenticationServices
 import GoogleSignIn
 import KakaoSDKAuth
 import KakaoSDKCommon
@@ -15,7 +16,7 @@ import NidThirdPartyLogin
 enum SocialLoginError: LocalizedError {
     /// 사용자가 로그인 창을 닫거나 동의를 취소함 - 오류로 표시하지 않는다
     case cancelled
-    /// 아직 지원하지 않거나 키가 설정되지 않은 로그인
+    /// 키가 설정되지 않은 로그인, 또는 앱에서 연결을 끊을 수 없는 로그인
     case unavailable(SSOType)
     case missingToken
 
@@ -59,7 +60,7 @@ final class SocialLoginService {
         case .kakao: return try await loginWithKakao()
         case .naver: return try await loginWithNaver()
         case .google: return try await loginWithGoogle()
-        case .apple: throw SocialLoginError.unavailable(type)
+        case .apple: return try await loginWithApple()
         }
     }
 
@@ -91,6 +92,7 @@ final class SocialLoginService {
             }
             try await GIDSignIn.sharedInstance.disconnect()
         case .apple:
+            // 애플은 앱에서 연결을 끊는 기능이 없다. 서버가 끊지 못하면 사용자가 iOS 설정에서 직접 끊어야 한다
             throw SocialLoginError.unavailable(type)
         }
     }
@@ -219,6 +221,84 @@ private extension SocialLoginService {
         var top = scene?.keyWindow?.rootViewController
         while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
         return top
+    }
+}
+
+// MARK: - 애플
+private extension SocialLoginService {
+    func loginWithApple() async throws -> SocialLoginCredential {
+        guard let window = Self.topViewController()?.view.window else {
+            throw SocialLoginError.unavailable(.apple)
+        }
+
+        let credential: ASAuthorizationAppleIDCredential
+        do {
+            credential = try await AppleLoginRequest(window: window).perform()
+        } catch let error as ASAuthorizationError where error.code == .canceled {
+            throw SocialLoginError.cancelled
+        }
+
+        guard let identityToken = credential.identityToken.flatMap({ String(data: $0, encoding: .utf8) }) else {
+            throw SocialLoginError.missingToken
+        }
+        // authorizationCode는 1회용이고 5분만 유효하므로 저장하지 않고 바로 서버로 보낸다
+        return SocialLoginCredential(
+            ssoType: .apple,
+            token: identityToken,
+            serverAuthCode: credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+        )
+    }
+}
+
+/// 애플 로그인 창 한 번의 요청과 결과
+@MainActor
+private final class AppleLoginRequest: NSObject {
+    private let window: UIWindow
+    private var controller: ASAuthorizationController?
+    private var continuation: CheckedContinuation<ASAuthorizationAppleIDCredential, Error>?
+
+    init(window: UIWindow) {
+        self.window = window
+    }
+
+    func perform() async throws -> ASAuthorizationAppleIDCredential {
+        try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            // 서버가 이메일로 회원을 찾는다. 이름은 서버가 받지 않으므로 요청하지 않는다
+            request.requestedScopes = [.email]
+
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            self.controller = controller
+            controller.performRequests()
+        }
+    }
+
+    private func finish(_ result: Result<ASAuthorizationAppleIDCredential, Error>) {
+        continuation?.resume(with: result)
+        continuation = nil
+        controller = nil
+    }
+}
+
+extension AppleLoginRequest: ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
+            finish(.failure(SocialLoginError.missingToken))
+            return
+        }
+        finish(.success(credential))
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        finish(.failure(error))
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        window
     }
 }
 

@@ -22,7 +22,7 @@ struct SocialLoginCredential {
     let token: String
     /// 네이버 전용. 회원 탈퇴 시 서버가 연동 해제에 사용
     var refreshToken: String? = nil
-    /// 구글 전용. 회원 탈퇴 시 서버가 연결 해제에 사용
+    /// 구글은 serverAuthCode, 애플은 authorizationCode. 회원 탈퇴 시 서버가 연결 해제에 사용
     var serverAuthCode: String? = nil
 }
 
