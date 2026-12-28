@@ -378,7 +378,7 @@ private struct ReviewListItemView: View {
             if let date = input.date(from: raw) {
                 let output = DateFormatter()
                 output.locale = Locale(identifier: "ko_KR")
-                output.dateFormat = "yyyy년 M월 d일"
+                output.dateFormat = "yyyy년 MM월 dd일"
                 return output.string(from: date)
             }
         }

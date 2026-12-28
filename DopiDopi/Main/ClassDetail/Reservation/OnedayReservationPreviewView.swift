@@ -66,9 +66,9 @@ struct OnedayReservationPreviewView: View {
         .lineLimit(1)
     }
 
-    /// "2025-04-23" → "2025년 4월 23일"
+    /// "2025-04-23" → "2025년 04월 23일"
     private var dateText: String {
-        let parts = (state.selectedDate ?? "").split(separator: "-").compactMap { Int($0) }
+        let parts = (state.selectedDate ?? "").split(separator: "-")
         guard parts.count == 3 else { return "" }
         return "\(parts[0])년 \(parts[1])월 \(parts[2])일"
     }
