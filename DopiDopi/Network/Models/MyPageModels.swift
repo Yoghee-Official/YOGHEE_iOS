@@ -110,6 +110,8 @@ struct YogaClassScheduleDTO: Codable, Equatable, Identifiable {
     var sessionId: String? = nil
     /// 수련 타입 (R: 정규수련, O: 하루수련)
     var type: String? = nil
+    /// 수업 시작 시간 (HH:mm, 예: "10:00")
+    var startTime: String? = nil
 
     var id: String { sessionId ?? classId }
 

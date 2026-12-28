@@ -151,7 +151,7 @@ struct AttendanceCheckBottomSheetView: View {
         guard let date = sessionStartDate else { return "" }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ko_KR")
-        formatter.dateFormat = "yyyy년 M월 d일"
+        formatter.dateFormat = "yyyy년 MM월 dd일"
         return formatter.string(from: date)
     }
 

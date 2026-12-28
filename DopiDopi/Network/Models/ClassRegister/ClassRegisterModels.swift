@@ -376,11 +376,11 @@ enum PracticeMonthOption {
         return (0...6).compactMap { cal.date(byAdding: .month, value: $0, to: startOfThisMonth) }
     }
 
-    /// 화면 표시용, 예: "2026년 9월"
+    /// 화면 표시용, 예: "2026년 09월"
     static let displayFormatter: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "ko_KR")
-        f.dateFormat = "yyyy년 M월"
+        f.dateFormat = "yyyy년 MM월"
         return f
     }()
 
