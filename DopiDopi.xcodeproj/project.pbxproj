@@ -1093,6 +1093,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52F3088C2E3F4CD30066ED1B /* Build configuration list for PBXNativeTarget "DopiDopi" */;
 			buildPhases = (
+				7A10C0DE00000000000000B1 /* 소셜 로그인 키 확인 */,
 				52F3087D2E3F4CD10066ED1B /* Sources */,
 				52F3087E2E3F4CD10066ED1B /* Frameworks */,
 				52F3087F2E3F4CD10066ED1B /* Resources */,
@@ -1172,6 +1173,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7A10C0DE00000000000000B1 /* 소셜 로그인 키 확인 */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "소셜 로그인 키 확인";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# 배포용 빌드에 소셜 로그인 키가 빠지는 것을 막는다. (디버그 빌드는 키 없이도 가능)\n[ \"$CONFIGURATION\" = \"Release\" ] || exit 0\n\nfailed=0\nfor key in NAVER_CLIENT_ID NAVER_CLIENT_SECRET GOOGLE_IOS_CLIENT_ID GOOGLE_WEB_CLIENT_ID; do\n  eval \"value=\\${$key:-}\"\n  if [ -z \"$value\" ]; then\n    echo \"error: $key 값이 없습니다. Config/Secrets.xcconfig를 만들고 값을 채워 주세요. (Config/Secrets.example.xcconfig 참고)\"\n    failed=1\n  fi\ndone\nexit $failed\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		52F3087D2E3F4CD10066ED1B /* Sources */ = {
