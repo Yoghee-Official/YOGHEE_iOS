@@ -22,7 +22,7 @@ struct OnedayReservationPreviewView: View {
                 reservationInfo
                 dottedDivider
                 priceInfo
-                if !state.refundPolicies.isEmpty {
+                if !state.refundPolicies.isEmpty || state.reservationNote != nil {
                     dottedDivider
                     refundInfo
                 }
@@ -122,19 +122,26 @@ struct OnedayReservationPreviewView: View {
         return (formatter.string(from: NSNumber(value: price)) ?? "\(price)") + "원"
     }
 
-    // MARK: - 1c 환불정책 (서버가 주는 24·48·72시간 환불률)
+    // MARK: - 1c 환불정책 (24·48·72시간 환불률 + 예약 시 안내사항, 없는 항목은 숨김)
     private var refundInfo: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("환불정책")
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(state.refundPolicies, id: \.hoursBeforeClass) { policy in
-                    HStack(alignment: .top, spacing: 6) {
-                        Text("•")
-                        Text(refundText(policy))
+            if !state.refundPolicies.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(state.refundPolicies, id: \.hoursBeforeClass) { policy in
+                        HStack(alignment: .top, spacing: 6) {
+                            Text("•")
+                            Text(refundText(policy))
+                        }
                     }
                 }
+                .padding(.leading, 6)
             }
-            .padding(.leading, 6)
+            if let note = state.reservationNote {
+                Text(note)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 6)
+            }
         }
         .pretendardFont(.medium, size: 12)
         .foregroundColor(.Info)
