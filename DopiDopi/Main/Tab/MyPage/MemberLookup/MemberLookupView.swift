@@ -364,7 +364,7 @@ enum MemberVisitFormatter {
             to: calendar.startOfDay(for: now)
         ).day ?? 0
 
-        // TODO: 기획 확정 시 당일 표기 교체 (SB에 0일 표기 미정의)
+        // 당일은 "오늘"로 표기 (SB 2b)
         if days <= 0 { return "오늘" }
         if days < 14 { return "\(days)일전" }
         if days < 30 { return "\(days / 7)주전" }

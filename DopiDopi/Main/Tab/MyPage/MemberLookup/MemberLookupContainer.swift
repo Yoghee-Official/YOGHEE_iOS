@@ -40,7 +40,7 @@ enum MemberTicketAction: Equatable {
         }
     }
 
-    /// TODO: 기획/디자인 확정 시 문구 교체 (SB에 "수강권 정지/재개 할 경우 알림창 노출" 메모만 있음)
+    /// Alert_21(정지) / Alert_22(재개) 문구
     var confirmMessage: String {
         switch self {
         case .pause: return "수강권을 정지하시겠습니까?"

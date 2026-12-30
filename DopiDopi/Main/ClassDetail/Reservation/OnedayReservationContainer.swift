@@ -79,6 +79,8 @@ struct OnedayReservationState {
     var schedules: [ScheduleInfo] = []
     var ticket: TicketInfo?
     var refundPolicies: [RefundInfo] = []
+    /// 수련 등록 시 작성한 예약 시 안내사항 (COC_MO_6 2d). 비어 있으면 nil
+    var reservationNote: String?
 
     var displayedMonth: ReservationMonth = .current
     var selectedDate: String?
@@ -190,6 +192,8 @@ final class OnedayReservationContainer: ObservableObject {
         next.ticket = detail.tickets.first { $0.ticketType == "ONE_DAY" }
         next.refundPolicies = (detail.policy?.refundPolicies ?? [])
             .sorted { $0.hoursBeforeClass < $1.hoursBeforeClass }
+        let note = detail.policy?.reservationNote?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        next.reservationNote = note.isEmpty ? nil : note
         next.isPresented = true
         state = next
     }

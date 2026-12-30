@@ -18,6 +18,8 @@ struct ClassDetailView: View {
 
     @State private var scrollOffsetY: CGFloat = 0
     @State private var showReviewList = false
+    /// 9c 문의하기 → CS_MO_1
+    @State private var showFaq = false
     /// CD_MO_1_popup 이미지 전체 팝업
     @State private var showImagePopup = false
     /// MP_MO_1 수련 장소 지도
@@ -181,7 +183,7 @@ struct ClassDetailView: View {
                     PriceReservationBarView(
                         detail: detail,
                         onInquiry: {
-                            print("문의하기 탭 - classId: \(detail.classId)")
+                            showFaq = true
                         },
                         onReservation: {
                             reservation.handleIntent(.start(detail: detail))
@@ -194,6 +196,9 @@ struct ClassDetailView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $showFaq) {
+            FaqView(role: .yogini)
+        }
         .overlay { consultationOverlay }
         .alert(
             consultation.state.errorMessage ?? "",
