@@ -60,6 +60,7 @@
 		522CE5E42F12A6BF0063FDF5 /* CategoryClassListItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5982F12A6BF0063FDF5 /* CategoryClassListItemView.swift */; };
 		522CE5E62F12A6BF0063FDF5 /* CategoryMainContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59B2F12A6BF0063FDF5 /* CategoryMainContainer.swift */; };
 		522CE5E72F12A6BF0063FDF5 /* CategoryMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59C2F12A6BF0063FDF5 /* CategoryMainView.swift */; };
+		5E1A7712A0B0C0D0E0F00012 /* FavorHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1A7711A0B0C0D0E0F00011 /* FavorHeaderView.swift */; };
 		522CE5E82F12A6BF0063FDF5 /* CategoryItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59E2F12A6BF0063FDF5 /* CategoryItemView.swift */; };
 		522CE5E92F12A6BF0063FDF5 /* NewReviewItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE59F2F12A6BF0063FDF5 /* NewReviewItemView.swift */; };
 		522CE5EA2F12A6BF0063FDF5 /* YogaCenterItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CE5A02F12A6BF0063FDF5 /* YogaCenterItemView.swift */; };
@@ -246,6 +247,7 @@
 		522CE5982F12A6BF0063FDF5 /* CategoryClassListItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryClassListItemView.swift; sourceTree = "<group>"; };
 		522CE59B2F12A6BF0063FDF5 /* CategoryMainContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMainContainer.swift; sourceTree = "<group>"; };
 		522CE59C2F12A6BF0063FDF5 /* CategoryMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryMainView.swift; sourceTree = "<group>"; };
+		5E1A7711A0B0C0D0E0F00011 /* FavorHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavorHeaderView.swift; sourceTree = "<group>"; };
 		522CE59E2F12A6BF0063FDF5 /* CategoryItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryItemView.swift; sourceTree = "<group>"; };
 		522CE59F2F12A6BF0063FDF5 /* NewReviewItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewReviewItemView.swift; sourceTree = "<group>"; };
 		522CE5A02F12A6BF0063FDF5 /* YogaCenterItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YogaCenterItemView.swift; sourceTree = "<group>"; };
@@ -545,6 +547,7 @@
 				522CE59A2F12A6BF0063FDF5 /* Module */,
 				522CE59B2F12A6BF0063FDF5 /* CategoryMainContainer.swift */,
 				522CE59C2F12A6BF0063FDF5 /* CategoryMainView.swift */,
+				5E1A7711A0B0C0D0E0F00011 /* FavorHeaderView.swift */,
 			);
 			path = Category;
 			sourceTree = "<group>";
@@ -1237,6 +1240,7 @@
 				522CE5E42F12A6BF0063FDF5 /* CategoryClassListItemView.swift in Sources */,
 				522CE5E62F12A6BF0063FDF5 /* CategoryMainContainer.swift in Sources */,
 				522CE5E72F12A6BF0063FDF5 /* CategoryMainView.swift in Sources */,
+				5E1A7712A0B0C0D0E0F00012 /* FavorHeaderView.swift in Sources */,
 				52D6F3DD2FA79A0D00EC9BE8 /* ClassDetailModels.swift in Sources */,
 				522CE5E82F12A6BF0063FDF5 /* CategoryItemView.swift in Sources */,
 				522CE5E92F12A6BF0063FDF5 /* NewReviewItemView.swift in Sources */,

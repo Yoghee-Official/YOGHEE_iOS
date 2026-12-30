@@ -142,6 +142,15 @@ enum YogaCategoryHardcoded {
         "flow",
         "traditional_yoga"
     ]
+    /// 취향탐색 헤더의 카테고리 설명 문구. 서버에 설명 필드가 없어 피그마 문구를 고정
+    /// (릴렉스는 디자인 가이드 화면, 나머지는 같은 페이지에 적힌 문구 기준)
+    static let oneDayDescriptions: [String: String] = [
+        "relax": "릴렉스 요가는 몸과 호흡을 천천히 풀어내는\n시간으로 긴장을 내려놓고 회복에 집중합니다.",
+        "power": "오늘은 조금 더 힘차게!\n근력과 지구력을 키우며 몸속 에너지를 깨워봐요.",
+        "flow": "물 흐르듯 자연스럽게!\n호흡과 움직임을 연결하며 부드럽게 동작을 이어봐요.",
+        "unique_yoga": "평범한 요가는 조금 심심하니까!\n색다른 도구와 방식으로 새로운 즐거움을 찾아봐요.",
+        "traditional_yoga": "요가의 기본부터 차근차근!\n호흡과 자세에 집중하며 요가 본연의 매력을 알아가요."
+    ]
     /// 위치탐색(정규수련)용 카테고리 (categoryId = API address code)
     static let regular: [CategoryDTO] = [
         CategoryDTO(categoryId: "seoul",       name: "서울"),
