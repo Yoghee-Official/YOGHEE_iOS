@@ -16,7 +16,6 @@ class AuthManager: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var isAuthenticated: Bool = false
-    private var isProcessingLogin = false // SSO 로그인 중복 호출 방지
 
     // MARK: - Token Refresh (single-flight)
     /// 진행 중인 토큰 갱신 작업. 여러 곳에서 동시에 401을 맞아도
@@ -26,6 +25,7 @@ class AuthManager: ObservableObject {
     // MARK: - Token Storage (단일 소스)
     private let accessTokenKey = "accessToken"
     private let refreshTokenKey = "refreshToken"
+    private let lastSSOTypeKey = "lastSSOType"
     
     var accessToken: String? {
         get { UserDefaults.standard.string(forKey: accessTokenKey) }
@@ -40,58 +40,28 @@ class AuthManager: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: refreshTokenKey) }
     }
     
+    /// 마지막으로 로그인한 소셜 계정 종류.
+    /// "최근 로그인한 계정!" 표시와 탈퇴 시 연결 끊기에 쓰므로 로그아웃해도 유지한다.
+    var lastSSOType: SSOType? {
+        get { UserDefaults.standard.string(forKey: lastSSOTypeKey).flatMap(SSOType.init) }
+        set { UserDefaults.standard.set(newValue?.rawValue, forKey: lastSSOTypeKey) }
+    }
+    
     private init() {
         // 앱 시작 시 저장된 토큰 확인
         checkSavedToken()
     }
     
-    /// SSO 로그인 처리
-    /// - Parameters:
-    ///   - token: SSO 인가코드
-    ///   - ssoType: SSO 타입
-    func handleSSOLogin(token: String, ssoType: SSOType) {
-        // 중복 호출 방지
-        guard !isProcessingLogin else {
-            print("⚠️ 이미 로그인 처리 중입니다.")
-            return
-        }
-        
-        print("🔐 SSO 로그인 시작")
-        print("Code: \(token)")
-        print("SSO Type: \(ssoType)")
-        
-        isProcessingLogin = true
-        isLoading = true
-        errorMessage = nil
-        
-        Task {
-            do {
-                print("📞 API 호출 중...")
-                let response = try await APIService.shared.ssoLogin(token: token, ssoType: ssoType)
-                
-                print("📥 API 응답 받음")
-                print("SSOLoginResponse: \(response)")
-                
-                if let loginData = response.data {
-                    print("✅ 토큰 저장 중...")
-                    // accessToken과 refreshToken 저장
-                    self.accessToken = loginData.accessToken
-                    self.refreshToken = loginData.refreshToken
-                    print("✅ 로그인 성공!")
-                    print("Access Token: \(loginData.accessToken)")
-                    print("Refresh Token: \(loginData.refreshToken)")
-                } else {
-                    print("❌ 토큰이 nil입니다")
-                    errorMessage = "로그인에 실패했습니다."
-                }
-            } catch {
-                print("❌ 에러 발생: \(error)")
-                errorMessage = error.localizedDescription
-            }
-            isLoading = false
-            isProcessingLogin = false // 처리 완료
-            print("🏁 SSO 로그인 완료")
-        }
+    /// 소셜 SDK에서 받은 값으로 서버에 로그인하고 토큰을 저장한다.
+    func loginWithSSO(_ credential: SocialLoginCredential) async throws {
+        let response = try await APIService.shared.ssoLogin(credential)
+        guard let loginData = response.data else { throw APIError.invalidResponse }
+
+        // isAuthenticated 변경으로 로그인 화면이 닫히므로 나머지를 먼저 저장한다
+        lastSSOType = credential.ssoType
+        refreshToken = loginData.refreshToken
+        accessToken = loginData.accessToken
+        print("✅ \(credential.ssoType.displayName) 로그인 성공")
     }
     
     func checkAutoLogin() async {
@@ -211,7 +181,6 @@ class AuthManager: ObservableObject {
     func logout() {
         accessToken = nil
         refreshToken = nil
-        isProcessingLogin = false
     }
     
     /// 저장된 토큰 확인

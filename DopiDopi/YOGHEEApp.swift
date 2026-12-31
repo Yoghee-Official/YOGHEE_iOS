@@ -19,15 +19,18 @@ struct YOGHEEApp: App {
         }
         KakaoSDK.initSDK(appKey: appKey)
         SDKInitializer.InitSDK(appKey: appKey)
+        SocialLoginService.shared.configure()
     }
     
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .onOpenURL { url in
-                    // 카카오 로그인 URL 스킴 처리
+                    // 카카오·네이버·구글 로그인 URL 스킴 처리
                     if AuthApi.isKakaoTalkLoginUrl(url) {
                         _ = AuthController.handleOpenUrl(url: url)
+                    } else {
+                        SocialLoginService.shared.handleURL(url)
                     }
                 }
         }

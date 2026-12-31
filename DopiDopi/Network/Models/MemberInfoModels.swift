@@ -105,6 +105,8 @@ struct WithdrawalResponseDto: Codable {
     let withdrawn: Bool?
     let withdrawnAt: String?
     let message: String?
+    /// 서버가 소셜 연결을 끊지 못해 앱이 SDK로 직접 끊어야 하는지
+    let ssoUnlinkRequired: Bool?
 }
 
 /// GET /api/my/withdrawal/check 응답 ({code, status, data} 래핑)

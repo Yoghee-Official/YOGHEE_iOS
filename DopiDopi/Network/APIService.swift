@@ -864,7 +864,9 @@ class APIService {
         
         log("🌐 API 호출 시작 (\(method.rawValue))")
         log("URL: \(url)")
-        log("Parameters: \(parameters ?? [:])")
+        // 로그인·토큰 갱신은 요청과 응답에 토큰이 그대로 들어 있어 내용을 남기지 않는다
+        let isAuthAPI = endPoint.hasPrefix("/auth/")
+        log("Parameters: \(isAuthAPI ? "(생략)" : "\(parameters ?? [:])")")
         log("Headers: \(headers ?? [:])")
         
         return try await withCheckedThrowingContinuation { continuation in
@@ -879,7 +881,7 @@ class APIService {
                 .responseData { [weak self] response in
                     self?.log("📡 API 응답 받음")
                     self?.log("Status Code: \(response.response?.statusCode ?? 0)")
-                    self?.log("Response Data: \(String(data: response.data ?? Data(), encoding: .utf8) ?? "No data")")
+                    self?.log("Response Data: \(isAuthAPI ? "(생략)" : String(data: response.data ?? Data(), encoding: .utf8) ?? "No data")")
                     
                     switch response.result {
                     case .success(let data):
