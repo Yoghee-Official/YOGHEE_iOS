@@ -11,6 +11,8 @@ import SwiftUI
 struct CustomNavigationBarModifier: ViewModifier {
     let title: String
     let backgroundColor: Color
+    /// 바와 아래 내용 사이 간격. nil이면 SwiftUI가 내용에 따라 정함(0 또는 8 등으로 달라질 수 있음)
+    var contentSpacing: CGFloat?
     var trailingTitle: String?
     var onTrailingTap: (() -> Void)?
     @Environment(\.dismiss) var dismiss
@@ -18,7 +20,7 @@ struct CustomNavigationBarModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .top) {
+            .safeAreaInset(edge: .top, spacing: contentSpacing) {
                 HStack {
                     Button(action: { dismiss() }) {
                         Image("BackArrow")
@@ -62,16 +64,19 @@ extension View {
     /// - Parameters:
     ///   - title: 네비게이션 바 타이틀
     ///   - backgroundColor: 배경색 (기본값: SandBeige)
+    ///   - contentSpacing: 바와 내용 사이 간격 (기본값 nil: 시스템이 내용에 따라 결정)
     ///   - trailingTitle / onTrailingTap: 우측 액션 (예: 문의하기)
     func customNavigationBar(
         title: String,
         backgroundColor: Color = .SandBeige,
+        contentSpacing: CGFloat? = nil,
         trailingTitle: String? = nil,
         onTrailingTap: (() -> Void)? = nil
     ) -> some View {
         modifier(CustomNavigationBarModifier(
             title: title,
             backgroundColor: backgroundColor,
+            contentSpacing: contentSpacing,
             trailingTitle: trailingTitle,
             onTrailingTap: onTrailingTap
         ))
